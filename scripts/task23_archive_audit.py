@@ -1,4 +1,9 @@
 """Read-only audit of archived T18 model arrays; output derived evidence to a fresh location."""
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parent.parent
+_sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else None
+
 import argparse,csv,json
 from pathlib import Path
 import numpy as np
@@ -6,7 +11,7 @@ import numpy as np
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--out',required=True,type=Path);args=ap.parse_args();out=args.out;out.mkdir(parents=True,exist_ok=True); path=out/'t18_rank_audit.csv'
  if path.exists(): raise FileExistsError(path)
- root=Path(__file__).resolve().parent/'results/t18'; rows=[]
+ root=_REPO_ROOT/'results/t18'; rows=[]
  for f in sorted(root.glob('n*_seed*_*.npz')):
   if f.stem.endswith('_pilot'): continue
   with np.load(f,allow_pickle=False) as a:

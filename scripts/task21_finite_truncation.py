@@ -1,10 +1,15 @@
 """New paired compression test: truncate the same trained dense finite model, with/without centered bias. No retraining."""
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parent.parent
+_sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else None
+
 from pathlib import Path
 import json,csv
 import numpy as np
-from task21_reconstructed_finite import evaluate
+from scripts.task21_reconstructed_finite import evaluate
 from src.parameter_bounds import default_bounds
-root=Path(__file__).resolve().parent/'results'/'t21_finite_new';out=root/'posthoc';out.mkdir(exist_ok=True)
+root=_REPO_ROOT/'results'/'t21_finite_new';out=root/'posthoc';out.mkdir(exist_ok=True)
 g=np.load(root/'reconstructed_finite_game.npz');P,R,X,ref=[g[k] for k in ('P','R','X','Vref')];center=X.mean(0);rx=np.max(np.linalg.norm(X,axis=1));rc=np.max(np.linalg.norm(X-center,axis=1));rows=[]
 for seed in (21000,21001,21002):
     with np.load(root/f'finite_seed{seed}_rank0.npz') as z: W,w,b=[z[k] for k in ('W','w_out','b')]

@@ -2,9 +2,16 @@
 
 Code and numerical evidence for the paper *Dynamical low-rank equilibrium computation for stochastic games between advanced persistent threats and moving target defense* (Automatica, submission 26-2265).
 
-The repository implements **DLR-NE**, a value-iteration scheme that tracks a low-rank manifold of the value function in a two-player zero-sum stochastic game modeling APT/MTD interaction in industrial control systems. It includes the finite-action minimax training loop, validation studies, archived numerical records, and the scripts that regenerate the paper figures.
+This repository implements **DLR-NE**, a value-iteration scheme that tracks a low-rank manifold of the value function in a two-player zero-sum stochastic game modeling APT/MTD interaction in industrial control systems. It provides the finite-action minimax training loop, validation studies, archived numerical records, and scripts that regenerate the paper figures.
 
 > **Scope.** This is a research benchmark on synthetic testbeds, not a controller for operational power systems. Sampled residuals and finite-horizon responses are numerical diagnostics, not continuous-state uniform-error or full-response certificates. See [Limitations](#limitations).
+
+## Start here
+
+1. **Run the method:** follow [Installation](#installation) and [Quick start](#quick-start).
+2. **Inspect the implementation:** start with [`src/minimax_training.py`](src/minimax_training.py) and [`experiments/exp02_minimax.py`](experiments/exp02_minimax.py).
+3. **Regenerate paper figures:** use the three commands under [Paper figures](#paper-figures); no model retraining is needed.
+4. **Audit the evidence:** consult [`docs/EVIDENCE_MAP.md`](docs/EVIDENCE_MAP.md) for figure-to-record provenance and known gaps.
 
 ## Version history
 
@@ -14,45 +21,51 @@ The repository implements **DLR-NE**, a value-iteration scheme that tracks a low
 | v2.0-resubmission | `git checkout v2.0-resubmission` | Original experiments 1–6 |
 | v1.0-submission | `git checkout v1.0-submission` | First-submission code |
 
-The `legacy-v2` branch retains the earlier experiment drivers for comparison.
+The `legacy-v2` branch retains the earlier experiment drivers for comparison. Public version identifiers use `v1`/`v2`; internal working-iteration labels are not release versions.
 
 ## Repository layout
 
+```text
+├── src/                         Reusable algorithm and diagnostic modules
+│   ├── minimax_training.py      Payoff averaging, refreshed minimax targets
+│   ├── policy_security.py       LP security envelopes (attacker rows, defender columns)
+│   ├── end_to_end_diagnostics.py
+│   ├── convergence_diagnostics.py
+│   ├── coverage_diagnostics.py
+│   ├── minimax_diagnostics.py
+│   ├── parameter_bounds.py
+│   ├── spectral_ablation.py
+│   ├── spectrum_diagnostics.py
+│   └── stopping_diagnostics.py
+├── experiments/                 Core network classes and experiment drivers
+│   ├── exp02_minimax.py         DLR / dense / uniform minimax updates
+│   └── exp02_convergence_v2.py  Network classes and DLR updates
+├── scripts/                     User-facing training, validation, and audit entry points
+│   ├── run_minimax.py
+│   ├── task21_reconstructed_finite.py
+│   ├── task21_reconstructed_continuous.py
+│   ├── task22_validate.py
+│   ├── task23_verify_evidence.py
+│   ├── task23_archive_audit.py
+│   └── hydrate_checkpoints.py
+├── paper_figures/               Figure scripts, exact inputs, references, and audits
+├── results/                     Archived numerical records and model arrays
+├── docs/                        Provenance, QA history, manifests, and validation records
+│   ├── README.md                Guide to the documentation files
+│   ├── EVIDENCE_MAP.md
+│   ├── RELEASE_QA.md
+│   ├── FILE_MANIFEST.json
+│   ├── large_checkpoints_manifest.json
+│   └── checkpoints/
+├── requirements.txt             Runtime dependencies
+└── requirements-tested.txt      Versions used for local verification
 ```
-├── run_minimax.py                  Entry point: finite-action minimax training
-├── experiments/
-│   ├── exp02_minimax.py            DLR / dense / uniform minimax updates
-│   └── exp02_convergence_v2.py     Legacy network classes and DLR updates
-├── src/
-│   ├── minimax_training.py         Payoff averaging, refreshed minimax targets
-│   ├── policy_security.py          LP security envelopes (rows: attacker, columns: defender)
-│   ├── end_to_end_diagnostics.py   Full-pipeline diagnostics
-│   ├── convergence_diagnostics.py  Iteration-convergence metrics
-│   ├── coverage_diagnostics.py     State-coverage diagnostics
-│   ├── minimax_diagnostics.py      Saddle-point residuals
-│   ├── parameter_bounds.py         Iterate-bound checks
-│   ├── spectral_ablation.py        Spectral-regularization ablation
-│   ├── spectrum_diagnostics.py     Singular-value spectrum analysis
-│   └── stopping_diagnostics.py     Empirical vs. certified stopping
-├── task21_reconstructed_finite.py      Exact finite-game reference study
-├── task21_reconstructed_continuous.py  Continuous rank/storage study
-├── task22_validate.py                  Stopping, basis-rotation, residual tests
-├── task23_verify_evidence.py           Independent checkpoint/record audit
-├── task23_archive_audit.py             Archive-integrity audit
-├── hydrate_checkpoints.py              Restore large checkpoints from local handoff
-├── paper_figures/                  Figure-regeneration scripts, reference PDFs, audits
-├── results/                        Archived numerical records (JSON/CSV/NPZ)
-├── EVIDENCE_MAP.md                 Figure-to-record provenance
-├── RELEASE_QA.md                   Package verification record
-├── FILE_MANIFEST.json              File inventory
-├── large_checkpoints_manifest.json Checkpoint paths, sizes, SHA-256
-├── requirements.txt                Runtime dependencies
-└── requirements-tested.txt         Versions used for local verification
-```
+
+The workflow is **entry point (`scripts/`) → experiment driver (`experiments/`) → reusable implementation (`src/`) → archived evidence (`results/`)**. The `scripts/` directory also contains historical reconstruction and replay utilities not listed individually above.
 
 ## Installation
 
-Requires Python ≥ 3.10.
+Requires Python ≥ 3.10. **Run all commands below from the repository root.**
 
 ```sh
 python -m venv .venv
@@ -61,22 +74,22 @@ python -m pip install -r requirements.txt
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
 ```
 
-`requirements-tested.txt` records the versions used for local verification, not necessarily the environment of every archived run.
+`requirements-tested.txt` records versions used for local verification, not necessarily the environment of every archived run.
 
 ## Quick start
 
 ```sh
-python run_minimax.py --n 100 --seeds 0 --steps 2 --out runs/smoke
+python scripts/run_minimax.py --n 100 --seeds 0 --steps 2 --out runs/smoke
 ```
 
-This performs two fresh minimax updates as a smoke test; it does not reproduce a paper experiment. Outputs go to a new directory and never overwrite saved checkpoints.
+This performs two fresh minimax updates as a smoke test; it does not reproduce a paper experiment. Choose a new output directory: the entry point refuses to overwrite an existing path.
 
 ## Reproducing results
 
 ### Minimax comparison
 
 ```sh
-python run_minimax.py --n 100 1000 --seeds 0 1 2 --steps 60 --batch 12 \
+python scripts/run_minimax.py --n 100 1000 --seeds 0 1 2 --steps 60 --batch 12 \
   --draws 4 --rank 4 --inner 10 \
   --modes dlr_minimax dlr_uniform dense_minimax \
   --out runs/minimax_comparison
@@ -84,16 +97,25 @@ python run_minimax.py --n 100 1000 --seeds 0 1 2 --steps 60 --batch 12 \
 
 DLR minimax is the default; dense minimax and joint-uniform DLR are optional comparators. In continuous settings, discretized actions and Monte Carlo labels are numerical targets, not the exact continuous-action Bellman operator.
 
-### Independent studies (fresh outputs)
+### Independent studies
+
+Each command below writes fresh outputs and requires an explicit output path.
 
 ```sh
-python task21_reconstructed_finite.py --out runs/finite
-python task21_reconstructed_continuous.py --out runs/continuous
-python task22_validate.py --part 100
-python task22_validate.py --part 1000
+python scripts/task21_reconstructed_finite.py --out runs/finite
+
+python scripts/task21_reconstructed_continuous.py \
+  --n 100 --out runs/continuous_n100
+python scripts/task21_reconstructed_continuous.py \
+  --n 1000 --out runs/continuous_n1000
+
+python scripts/task22_validate.py --part controls --out runs/validation
+python scripts/task22_validate.py --part finite --out runs/validation
+python scripts/task22_validate.py --part 100 --out runs/validation
+python scripts/task22_validate.py --part 1000 --out runs/validation
 ```
 
-The historical `task21_finite_truncation.py` and `task21_accounting.py` write to fixed paths under `results/`; run them **only in a separate working copy** with full checkpoints present, never on the archived evidence.
+The historical `scripts/task21_finite_truncation.py` and `scripts/task21_accounting.py` write to fixed paths under `results/`; run them **only in a separate working copy** with full checkpoints present, never on the archived evidence.
 
 ### Paper figures
 
@@ -103,19 +125,21 @@ python paper_figures/plot_fig2.py --out runs/figures
 python paper_figures/plot_fig3.py --out runs/figures
 ```
 
-Regenerated figures match the v2-revision embedded figures in the tested renderer. No large checkpoints or retraining required. See `paper_figures/README.md` for input provenance and numeric audits.
+In the tested renderer, regenerated figures match the v2-revision embedded figures. No large checkpoints or retraining are required. See [`paper_figures/README.md`](paper_figures/README.md) for input provenance and numerical audits. Replotting archived evidence is distinct from independently reproducing the original training.
 
 ## Archived evidence and large checkpoints
 
-The archive contains JSON/CSV records and small NPZ files, inspectable directly. Large checkpoints are listed with byte size and SHA-256 in `large_checkpoints_manifest.json`. Restore them from an existing local handoff:
+The archive contains JSON/CSV records and small NPZ files that can be inspected directly. Large checkpoints are listed with byte size and SHA-256 in [`docs/large_checkpoints_manifest.json`](docs/large_checkpoints_manifest.json). Restore them from an existing local handoff:
 
 ```sh
-python hydrate_checkpoints.py --source /path/to/archived/project/code
-python task23_verify_evidence.py --out runs/evidence_audit.json
-python task23_archive_audit.py --out runs/rank_audit
+python scripts/hydrate_checkpoints.py --source /path/to/archived/project/code
+python scripts/task23_verify_evidence.py --out runs/evidence_audit.json
+python scripts/task23_archive_audit.py --out runs/rank_audit
 ```
 
-Alternatively, extract the numbered checkpoint add-on ZIPs into the repository root; they contain original model files. `task23_verify_evidence.py` requires the three large T21 dense checkpoints; the T18 audit uses the included small checkpoints. Use the SHA-256 manifest to verify integrity.
+Alternatively, extract the numbered checkpoint add-on ZIPs into the repository root; they contain the original model files. `task23_verify_evidence.py` requires the three large T21 dense checkpoints; the T18 audit uses the included small checkpoints. Use the SHA-256 manifest to verify integrity.
+
+See [`docs/README.md`](docs/README.md) for the distinction between current usage guidance, historical QA records, and original archive manifests. In particular, `docs/FILE_MANIFEST.json` preserves the original package inventory and is not an automatically generated map of the current tree.
 
 ## Limitations
 
@@ -123,7 +147,7 @@ Alternatively, extract the numbered checkpoint add-on ZIPs into the repository r
 - Sampled residuals, restricted finite-horizon responses, and nominal returns are not continuous-state uniform-error or full-response certificates.
 - Finite-game reference bounds use floating-point arithmetic, not interval arithmetic.
 - Storage counts exclude optimizer and environment workspace; timings depend on implementation, hardware, and operation scope and do not establish equal-accuracy end-to-end equilibrium speedups.
-- No journal review files, response letters, manuscript sources, or author photos are included. See `EVIDENCE_MAP.md` for the full figure-to-record map.
+- No journal review files, response letters, manuscript sources, or author photos are included. See [`docs/EVIDENCE_MAP.md`](docs/EVIDENCE_MAP.md) for the full figure-to-record map.
 
 ## Citation
 

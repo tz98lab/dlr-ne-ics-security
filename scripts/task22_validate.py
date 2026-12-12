@@ -1,4 +1,9 @@
 """New T22 tests using recovered DLRAVI; historical outputs are not overwritten."""
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parent.parent
+_sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else None
+
 import argparse,json,copy,time
 from pathlib import Path
 import numpy as np
@@ -8,7 +13,7 @@ from experiments.exp02_convergence_v2 import DLRAVI
 from src.minimax_training import GameConfig,GameEnv,FiniteBellmanTarget,action_grid,lhs
 from src.parameter_bounds import project_parameters_
 from src.stopping_diagnostics import residual_metrics,certified_value_bound,query_policy,StopMonitor,train
-from task21_reconstructed_finite import game,op,ref_solve,Targets,evaluate,G
+from scripts.task21_reconstructed_finite import game,op,ref_solve,Targets,evaluate,G
 
 def gd(alg,U,V,S,X,Y):
     S=S.copy();w=alg.value.w_out.copy();b=alg.value.b.copy();Z=X@V
@@ -92,7 +97,7 @@ def finite_tests():
     return rows
 
 def sd_audit():
-    a=json.load(open('results/t15/task15_validation.json'))['runs'];b=json.load(open('results/t18/task18_summary.json'));rows=[]
+    a=json.load(open(_REPO_ROOT/'results/t15/task15_validation.json'))['runs'];b=json.load(open(_REPO_ROOT/'results/t18/task18_summary.json'));rows=[]
     for n in [100,1000]:
         for mode in ['dlr_minimax','dlr_uniform','dense_minimax']:
             z=np.array([r['history'][-1]['minimax_rmse'] for r in a if r['n']==n and r['mode']==mode]);rows.append(dict(task='T15',n=n,mode=mode,mean=float(z.mean()),population=float(z.std()),sample=float(z.std(ddof=1)),reported_convention='population'))

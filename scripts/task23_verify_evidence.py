@@ -1,11 +1,16 @@
 """Read-only, independent post-training audit of available T21 and archived summaries.
-No training. No historical file is modified. Run from code/ with one BLAS thread.
+No training. No historical file is modified. Run from the repository root with one BLAS thread.
 Finite game: independently solve both 2x2 saddle LPs, then solve best responses by
 contraction iteration instead of the policy-iteration implementation used in T21.
 Continuous: reconstruct evaluation inputs; replay network and 3 finite stage games per
 checkpoint, recompute recorded residual and paired return metrics. This is not a
 full continuous game certificate, nor a replay of all training or trajectory paths.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parent.parent
+_sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else None
+
 import json, argparse
 from pathlib import Path
 import numpy as np
@@ -13,7 +18,7 @@ from scipy.optimize import linprog
 from src.minimax_training import GameConfig, GameEnv, action_grid, lhs
 from src.end_to_end_diagnostics import matrix
 G=.95
-R=Path(__file__).resolve().parent/'results'
+R=_REPO_ROOT/'results'
 class Saved:
     def __init__(self,p):
         with np.load(p,allow_pickle=False) as f:self.arr={k:f[k] for k in f.files}

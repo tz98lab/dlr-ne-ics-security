@@ -1,4 +1,9 @@
 """Independent count and summaries for Task 21. Outputs new artifacts, not a historical replay."""
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parent.parent
+_sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else None
+
 import csv,json,hashlib
 from pathlib import Path
 import numpy as np
@@ -6,7 +11,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from collections import defaultdict
-ROOT=Path(__file__).resolve().parent
+ROOT=_REPO_ROOT
 OUT=ROOT/'results'/'t21_accounting'; OUT.mkdir(exist_ok=True)
 def dump(name,v): (OUT/name).write_text(json.dumps(v,indent=2,allow_nan=False))
 def count_file(p):

@@ -2,6 +2,11 @@
 new explicitly specified nuisance-feature/rotation construction, shared initial function.
 Runs uploaded DLRAVI.iteration via reconstructed dependencies and exact target adapter.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parent.parent
+_sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else None
+
 import argparse,json,csv
 from pathlib import Path
 import numpy as np
@@ -75,7 +80,7 @@ def dense_adam(net,X,Y,steps=10,lr=.01):
 
 def run(out):
     out.mkdir(parents=True,exist_ok=False);P,R,X=game();assert np.allclose(P.sum(-1),1)
-    ref,rad,it=ref_solve(P,R);old=json.load(open('results/t20/task20_summary.json'))['reference'];dref=float(np.max(abs(ref-np.array(old['value']))));assert dref<1e-9
+    ref,rad,it=ref_solve(P,R);old=json.load(open(_REPO_ROOT/'results/t20/task20_summary.json'))['reference'];dref=float(np.max(abs(ref-np.array(old['value']))));assert dref<1e-9
     rng=np.random.default_rng(21002);lpmax=0.
     for Q in rng.normal(size=(64,2,2)):
         a=stage(Q);b=solve_policies(Q);lpmax=max(lpmax,abs((a[2]+a[3]-b[2]-b[3])/2))

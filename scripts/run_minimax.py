@@ -1,6 +1,11 @@
 """Safe entry point for a refreshed finite-action minimax comparison.
 Always write a fresh output directory; uniform training is an explicit control only.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parent.parent
+_sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else None
+
 import argparse
 from pathlib import Path
 from experiments.exp02_minimax import main
