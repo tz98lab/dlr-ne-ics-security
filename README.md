@@ -3,7 +3,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Code and numerical evidence for the paper *Dynamical low-rank equilibrium computation for stochastic games between advanced persistent threats and moving target defense* (Automatica, submission 26-2265).
+Code and numerical evidence for the paper *Dynamical low-rank equilibrium computation for stochastic games between advanced persistent threats and moving target defense*, available as [arXiv:2610.06885v2](https://arxiv.org/abs/2610.06885v2) [cs.GT] and under review at *Automatica* (submission 26-2265).
 
 This repository implements **DLR-NE**, a value-iteration scheme that tracks a low-rank manifold of the value function in a two-player zero-sum stochastic game modeling APT/MTD interaction in industrial control systems. It provides the finite-action minimax training loop, validation studies, archived numerical records, and scripts that regenerate the paper figures.
 
@@ -168,14 +168,23 @@ See [`docs/README.md`](docs/README.md) for the distinction between current usage
 
 ## Citation
 
+Please cite the arXiv preprint (v2):
+
+- **Cite as:** arXiv:2610.06885v2 [cs.GT]
+- **DOI:** [10.48550/arXiv.2610.06885](https://doi.org/10.48550/arXiv.2610.06885)
+
 ```bibtex
-@article{dlrne2026,
-  title   = {Dynamical low-rank equilibrium computation for stochastic games
-             between advanced persistent threats and moving target defense},
-  author  = {Tian, Zijian and Zhang, He and Chen, Xinjie and Wang, Wenhai and Liu, Xinggao},
-  journal = {Automatica},
-  year    = {2026},
-  note    = {Under review}
+@misc{tian2026dynamical,
+  title         = {Dynamical Low-Rank Equilibrium Computation for Stochastic Games
+                   between Advanced Persistent Threats and Moving Target Defense},
+  author        = {Tian, Zijian and Zhang, He and Chen, Xinjie and Wang, Wenhai and Liu, Xinggao},
+  year          = {2026},
+  eprint        = {2610.06885},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.GT},
+  doi           = {10.48550/arXiv.2610.06885},
+  url           = {https://arxiv.org/abs/2610.06885v2},
+  note          = {arXiv:2610.06885v2 [cs.GT]}
 }
 ```
 
