@@ -1,4 +1,6 @@
-"""Independent count and summaries for Task 21. Outputs new artifacts, not a historical replay."""
+"""Independent storage counts and summaries for the finite/continuous studies.
+Writes derived artifacts; this is not a historical replay.
+"""
 import sys as _sys
 from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parent.parent

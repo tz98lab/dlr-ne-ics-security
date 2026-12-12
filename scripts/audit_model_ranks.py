@@ -1,4 +1,4 @@
-"""Read-only audit of archived T18 model arrays; output derived evidence to a fresh location."""
+"""Read-only rank audit of archived model arrays; writes derived evidence to a fresh location."""
 import sys as _sys
 from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parent.parent

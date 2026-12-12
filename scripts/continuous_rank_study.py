@@ -1,6 +1,7 @@
-"""New continuous-state T21 rank sweep using archived DLRAVI, reconstructed finite targets.
-Controlled fixed budget, no historical output overwrite. Evaluates feasible proxy deviations,
-not full best responses. The pure-saddle shortcut is verified by security envelopes.
+"""Continuous-state rank/storage study with reconstructed finite-action targets.
+Uses a controlled fixed budget without overwriting archived outputs. Evaluates
+feasible proxy deviations, not full best responses; pure-saddle shortcuts are
+verified by security envelopes.
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -11,7 +12,7 @@ import argparse,json,csv,time
 from pathlib import Path
 import numpy as np
 from scipy.linalg import qr
-from experiments.exp02_convergence_v2 import DLRAVI,FCNNAVI
+from experiments.low_rank_value_iteration import DLRAVI,FCNNAVI
 from src.minimax_training import GameConfig,GameEnv,action_grid,lhs,FiniteBellmanTarget
 from src.end_to_end_diagnostics import evaluate_games,matrix
 from src.policy_security import solve_policies

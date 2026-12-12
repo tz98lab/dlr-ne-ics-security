@@ -1,6 +1,6 @@
-"""Replot existing numerical records, without training or synthetic data.
-Usage: python paper_figures/plot_fig1.py --out runs/figures
-Output: a single-column vector PDF and a high-resolution PNG.
+"""Replot Figure 1 from archived numerical records; no training or synthetic data.
+Usage: python paper_figures/plot_figure_1.py --out runs/figures
+Output: a single-column vector PDF, a high-resolution PNG, and a numerical audit.
 """
 import sys,json,zipfile,hashlib
 from pathlib import Path
@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import LogLocator,NullFormatter,FixedLocator,LogFormatterMathtext,MultipleLocator
 from matplotlib.lines import Line2D
 from matplotlib import font_manager
-from plot_inputs import setup, read, json_record as load, digest
+from figure_data import setup, read, json_record as load, digest
 out=setup()
 ctrl=load('t17/dense256.json')['runs']; long=load('t17/long256.json')['runs']; large=load('t17/dense1000.json')['runs']
 tr=load('t20/task20_summary.json')['truncation']
@@ -94,7 +94,7 @@ ax4.text(.52,.22,r'$r=20$',ha='left',va='bottom',transform=ax4.transAxes,fontsiz
 ax4.text(.05,.15,r'$r=50$',ha='left',va='bottom',transform=ax4.transAxes,fontsize=6.4,color=DARK)
 ax4.legend(handles=[Line2D([],[],c=BLUE,marker='o',ls='',ms=3.6,label='Fixed'),Line2D([],[],c=MAGENTA,marker='o',mfc='white',ls='',ms=3.6,label='Centered')],loc='upper left',bbox_to_anchor=(.012,.99),frameon=True,facecolor='white',edgecolor='none',framealpha=1,handlelength=.8,handletextpad=.35,borderpad=.1,labelspacing=.22)
 title(ax4,'d','Truncation bounds')
-fig.savefig(out/'Fig1_dense_v2.pdf');fig.savefig(out/'Fig1_dense_v2.png',dpi=600);plt.close(fig)
+fig.savefig(out/'figure_1_low_rank_approximation.pdf');fig.savefig(out/'figure_1_low_rank_approximation.png',dpi=600);plt.close(fig)
 # Independent reconstruction record, not intended as manuscript text.
 report=dict(sources={'record_sha256':{read(k)[0]:digest(read(k)[1]) for k in ['t17/dense256.json','t17/long256.json','t17/dense1000.json','t20/task20_summary.json','checkpoint01_validation.json']},'records':['t17/dense256.json','t17/long256.json','t17/dense1000.json','t20/task20_summary.json','checkpoint01_validation.json']},spectral_curves=6,paired_rank_accuracy=ratios,rank_sweep=sweep,local=local,truncation=tr,width_mm=W*25.4,height_mm=3.05*25.4)
-(out/'fig1_data_audit.json').write_text(json.dumps(report,indent=2))
+(out/'figure_1_data_audit.json').write_text(json.dumps(report,indent=2))

@@ -1,4 +1,4 @@
-"""New T22 tests using recovered DLRAVI; historical outputs are not overwritten."""
+"""Algorithm validation using recovered DLRAVI; archived outputs are not overwritten."""
 import sys as _sys
 from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parent.parent
@@ -9,11 +9,11 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import qr
 from threadpoolctl import threadpool_limits
-from experiments.exp02_convergence_v2 import DLRAVI
+from experiments.low_rank_value_iteration import DLRAVI
 from src.minimax_training import GameConfig,GameEnv,FiniteBellmanTarget,action_grid,lhs
 from src.parameter_bounds import project_parameters_
 from src.stopping_diagnostics import residual_metrics,certified_value_bound,query_policy,StopMonitor,train
-from scripts.task21_reconstructed_finite import game,op,ref_solve,Targets,evaluate,G
+from scripts.finite_game_study import game,op,ref_solve,Targets,evaluate,G
 
 def gd(alg,U,V,S,X,Y):
     S=S.copy();w=alg.value.w_out.copy();b=alg.value.b.copy();Z=X@V
@@ -109,7 +109,7 @@ def sd_audit():
 def main(out,part):
     out.mkdir(parents=True,exist_ok=True);p=out/f'{part}.json'
     if p.exists():raise FileExistsError(p)
-    d=dict(scope='new T22 tests; recovered core, not historical V20 bitwise recovery')
+    d=dict(scope='new algorithm-validation tests using the recovered core; not bitwise historical recovery')
     if part=='controls':d.update(counterexamples=counterexamples(),rotation=rotation_tests(),sd_audit=sd_audit())
     elif part=='finite':d['finite']=finite_tests()
     else:d['continuous']=continuous_tests(int(part))

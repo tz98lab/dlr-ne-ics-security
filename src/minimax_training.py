@@ -2,7 +2,7 @@
 from itertools import product
 from time import perf_counter
 import numpy as np
-from experiments.exp02_convergence_v2 import PowerSystemConfig,PowerSystemEnv
+from experiments.low_rank_value_iteration import PowerSystemConfig,PowerSystemEnv
 from .end_to_end_diagnostics import evaluate_games
 
 class GameConfig(PowerSystemConfig):

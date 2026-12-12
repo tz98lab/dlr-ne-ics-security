@@ -5,7 +5,7 @@ _sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else No
 
 import argparse,json,numpy as np
 from pathlib import Path
-from experiments.exp02_minimax import run,clean
+from experiments.minimax_training import run,clean
 p=argparse.ArgumentParser();p.add_argument('--n',nargs='+',type=int,default=[100]);p.add_argument('--modes',nargs='+',default=['dlr_minimax','dlr_uniform','dense_minimax']);p.add_argument('--out',type=Path,default=_REPO_ROOT/'results/reconstructed_replay');args=p.parse_args();out=args.out;out.mkdir(exist_ok=True,parents=True);old=json.load(open(_REPO_ROOT/'results/t15/task15_validation.json')); rows=[]
 for n in args.n:
  for mode in args.modes:

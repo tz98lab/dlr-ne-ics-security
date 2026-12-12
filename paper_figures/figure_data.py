@@ -12,6 +12,8 @@ def read(suffix):
         p=ROOT/suffix
     elif (ROOT/"results"/suffix).is_file():
         p=ROOT/"results"/suffix
+    elif (ROOT/"docs"/"checkpoints"/suffix).is_file():
+        p=ROOT/"docs"/"checkpoints"/suffix
     else:
         matches=[p for p in (ROOT/"results").rglob(Path(suffix).name) if p.as_posix().endswith("/"+suffix)]
         if len(matches)!=1: raise ValueError((suffix,matches))

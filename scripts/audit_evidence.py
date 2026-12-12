@@ -1,7 +1,7 @@
-"""Read-only, independent post-training audit of available T21 and archived summaries.
+"""Read-only, independent post-training audit of finite/continuous studies.
 No training. No historical file is modified. Run from the repository root with one BLAS thread.
 Finite game: independently solve both 2x2 saddle LPs, then solve best responses by
-contraction iteration instead of the policy-iteration implementation used in T21.
+contraction iteration instead of the policy-iteration implementation used in training.
 Continuous: reconstruct evaluation inputs; replay network and 3 finite stage games per
 checkpoint, recompute recorded residual and paired return metrics. This is not a
 full continuous game certificate, nor a replay of all training or trajectory paths.

@@ -1,5 +1,8 @@
 # DLR-NE: Dynamical Low-Rank Nash Equilibrium Computation
 
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Code and numerical evidence for the paper *Dynamical low-rank equilibrium computation for stochastic games between advanced persistent threats and moving target defense* (Automatica, submission 26-2265).
 
 This repository implements **DLR-NE**, a value-iteration scheme that tracks a low-rank manifold of the value function in a two-player zero-sum stochastic game modeling APT/MTD interaction in industrial control systems. It provides the finite-action minimax training loop, validation studies, archived numerical records, and scripts that regenerate the paper figures.
@@ -9,15 +12,16 @@ This repository implements **DLR-NE**, a value-iteration scheme that tracks a lo
 ## Start here
 
 1. **Run the method:** follow [Installation](#installation) and [Quick start](#quick-start).
-2. **Inspect the implementation:** start with [`src/minimax_training.py`](src/minimax_training.py) and [`experiments/exp02_minimax.py`](experiments/exp02_minimax.py).
-3. **Regenerate paper figures:** use the three commands under [Paper figures](#paper-figures); no model retraining is needed.
-4. **Audit the evidence:** consult [`docs/EVIDENCE_MAP.md`](docs/EVIDENCE_MAP.md) for figure-to-record provenance and known gaps.
+2. **Inspect the implementation:** start with [`src/minimax_training.py`](src/minimax_training.py) and [`experiments/minimax_training.py`](experiments/minimax_training.py).
+3. **View the updated paper figures:** open [`paper_figures/current/`](paper_figures/current/); earlier figures are preserved separately in [`paper_figures/previous_version/`](paper_figures/previous_version/).
+4. **Regenerate figures:** use the commands under [Paper figures](#paper-figures); no model retraining is needed.
+5. **Audit the evidence:** consult [`docs/EVIDENCE_MAP.md`](docs/EVIDENCE_MAP.md) for figure-to-record provenance and known gaps.
 
 ## Version history
 
 | Version | Access | Contents |
 |:---|:---|:---|
-| **v2 revision (`main`)** | default branch | Minimax implementation, validation studies, archived evidence |
+| **v2 revision (`main`)** | default branch | Minimax implementation, validation studies, updated manuscript figures, archived evidence |
 | v2.0-resubmission | `git checkout v2.0-resubmission` | Original experiments 1–6 |
 | v1.0-submission | `git checkout v1.0-submission` | First-submission code |
 
@@ -27,8 +31,8 @@ The `legacy-v2` branch retains the earlier experiment drivers for comparison. Pu
 
 ```text
 ├── src/                         Reusable algorithm and diagnostic modules
-│   ├── minimax_training.py      Payoff averaging, refreshed minimax targets
-│   ├── policy_security.py       LP security envelopes (attacker rows, defender columns)
+│   ├── minimax_training.py      Payoff averaging and refreshed minimax targets
+│   ├── policy_security.py       LP security envelopes
 │   ├── end_to_end_diagnostics.py
 │   ├── convergence_diagnostics.py
 │   ├── coverage_diagnostics.py
@@ -38,30 +42,43 @@ The `legacy-v2` branch retains the earlier experiment drivers for comparison. Pu
 │   ├── spectrum_diagnostics.py
 │   └── stopping_diagnostics.py
 ├── experiments/                 Core network classes and experiment drivers
-│   ├── exp02_minimax.py         DLR / dense / uniform minimax updates
-│   └── exp02_convergence_v2.py  Network classes and DLR updates
-├── scripts/                     User-facing training, validation, and audit entry points
-│   ├── run_minimax.py
-│   ├── task21_reconstructed_finite.py
-│   ├── task21_reconstructed_continuous.py
-│   ├── task22_validate.py
-│   ├── task23_verify_evidence.py
-│   ├── task23_archive_audit.py
+│   ├── minimax_training.py      DLR / dense / uniform minimax updates
+│   └── low_rank_value_iteration.py
+├── scripts/                     Function-named training, validation, and audit tools
+│   ├── train_minimax.py
+│   ├── finite_game_study.py
+│   ├── continuous_rank_study.py
+│   ├── validate_algorithm.py
+│   ├── audit_evidence.py
+│   ├── audit_model_ranks.py
+│   ├── analyze_truncation.py
+│   ├── summarize_storage.py
+│   ├── replay_minimax.py
 │   └── hydrate_checkpoints.py
-├── paper_figures/               Figure scripts, exact inputs, references, and audits
+├── paper_figures/
+│   ├── current/                 Updated manuscript PDFs (Figures 1–3)
+│   ├── previous_version/        Earlier standalone reference PDFs
+│   ├── plot_figure_1.py
+│   ├── plot_figure_2.py
+│   ├── plot_figure_3.py
+│   ├── figure_data.py           Portable archived-record input adapter
+│   ├── reported_summaries.json
+│   ├── source_audits/           Original figure and source-record audits
+│   └── verified_audits/         Previous replot verification records
 ├── results/                     Archived numerical records and model arrays
-├── docs/                        Provenance, QA history, manifests, and validation records
-│   ├── README.md                Guide to the documentation files
+├── docs/                        Provenance, QA history, manifests, validation records
+│   ├── README.md
 │   ├── EVIDENCE_MAP.md
 │   ├── RELEASE_QA.md
-│   ├── FILE_MANIFEST.json
+│   ├── FILE_MANIFEST.json       Original archive inventory, not the current tree
 │   ├── large_checkpoints_manifest.json
 │   └── checkpoints/
 ├── requirements.txt             Runtime dependencies
-└── requirements-tested.txt      Versions used for local verification
+├── requirements-tested.txt      Versions used for local verification
+└── LICENSE                      MIT License
 ```
 
-The workflow is **entry point (`scripts/`) → experiment driver (`experiments/`) → reusable implementation (`src/`) → archived evidence (`results/`)**. The `scripts/` directory also contains historical reconstruction and replay utilities not listed individually above.
+The workflow is **entry point (`scripts/`) → experiment driver (`experiments/`) → reusable implementation (`src/`) → archived evidence (`results/`)**. Archived result paths are preserved so their checksums and evidence lineage remain intact.
 
 ## Installation
 
@@ -79,7 +96,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
 ## Quick start
 
 ```sh
-python scripts/run_minimax.py --n 100 --seeds 0 --steps 2 --out runs/smoke
+python scripts/train_minimax.py --n 100 --seeds 0 --steps 2 --out runs/smoke
 ```
 
 This performs two fresh minimax updates as a smoke test; it does not reproduce a paper experiment. Choose a new output directory: the entry point refuses to overwrite an existing path.
@@ -89,7 +106,7 @@ This performs two fresh minimax updates as a smoke test; it does not reproduce a
 ### Minimax comparison
 
 ```sh
-python scripts/run_minimax.py --n 100 1000 --seeds 0 1 2 --steps 60 --batch 12 \
+python scripts/train_minimax.py --n 100 1000 --seeds 0 1 2 --steps 60 --batch 12 \
   --draws 4 --rank 4 --inner 10 \
   --modes dlr_minimax dlr_uniform dense_minimax \
   --out runs/minimax_comparison
@@ -102,30 +119,30 @@ DLR minimax is the default; dense minimax and joint-uniform DLR are optional com
 Each command below writes fresh outputs and requires an explicit output path.
 
 ```sh
-python scripts/task21_reconstructed_finite.py --out runs/finite
+python scripts/finite_game_study.py --out runs/finite
 
-python scripts/task21_reconstructed_continuous.py \
+python scripts/continuous_rank_study.py \
   --n 100 --out runs/continuous_n100
-python scripts/task21_reconstructed_continuous.py \
+python scripts/continuous_rank_study.py \
   --n 1000 --out runs/continuous_n1000
 
-python scripts/task22_validate.py --part controls --out runs/validation
-python scripts/task22_validate.py --part finite --out runs/validation
-python scripts/task22_validate.py --part 100 --out runs/validation
-python scripts/task22_validate.py --part 1000 --out runs/validation
+python scripts/validate_algorithm.py --part controls --out runs/validation
+python scripts/validate_algorithm.py --part finite --out runs/validation
+python scripts/validate_algorithm.py --part 100 --out runs/validation
+python scripts/validate_algorithm.py --part 1000 --out runs/validation
 ```
 
-The historical `scripts/task21_finite_truncation.py` and `scripts/task21_accounting.py` write to fixed paths under `results/`; run them **only in a separate working copy** with full checkpoints present, never on the archived evidence.
+The historical `scripts/analyze_truncation.py` and `scripts/summarize_storage.py` write to fixed archive-derived paths under `results/`; run them **only in a separate working copy** with full checkpoints present, never on the archived evidence.
 
 ### Paper figures
 
 ```sh
-python paper_figures/plot_fig1.py --out runs/figures
-python paper_figures/plot_fig2.py --out runs/figures
-python paper_figures/plot_fig3.py --out runs/figures
+python paper_figures/plot_figure_1.py --out runs/figures
+python paper_figures/plot_figure_2.py --out runs/figures
+python paper_figures/plot_figure_3.py --out runs/figures
 ```
 
-In the tested renderer, regenerated figures match the v2-revision embedded figures. No large checkpoints or retraining are required. See [`paper_figures/README.md`](paper_figures/README.md) for input provenance and numerical audits. Replotting archived evidence is distinct from independently reproducing the original training.
+No large checkpoints or retraining are required. See [`paper_figures/README.md`](paper_figures/README.md) for the updated figure set, previous-version comparison, input provenance, and numerical audits. Replotting archived evidence is distinct from independently reproducing the original training.
 
 ## Archived evidence and large checkpoints
 
@@ -133,11 +150,11 @@ The archive contains JSON/CSV records and small NPZ files that can be inspected 
 
 ```sh
 python scripts/hydrate_checkpoints.py --source /path/to/archived/project/code
-python scripts/task23_verify_evidence.py --out runs/evidence_audit.json
-python scripts/task23_archive_audit.py --out runs/rank_audit
+python scripts/audit_evidence.py --out runs/evidence_audit.json
+python scripts/audit_model_ranks.py --out runs/rank_audit
 ```
 
-Alternatively, extract the numbered checkpoint add-on ZIPs into the repository root; they contain the original model files. `task23_verify_evidence.py` requires the three large T21 dense checkpoints; the T18 audit uses the included small checkpoints. Use the SHA-256 manifest to verify integrity.
+Alternatively, extract the numbered checkpoint add-on ZIPs into the repository root; they contain the original model files. `audit_evidence.py` requires the three large dense continuous-study checkpoints; the model-rank audit uses the included small checkpoints. Use the SHA-256 manifest to verify integrity.
 
 See [`docs/README.md`](docs/README.md) for the distinction between current usage guidance, historical QA records, and original archive manifests. In particular, `docs/FILE_MANIFEST.json` preserves the original package inventory and is not an automatically generated map of the current tree.
 
@@ -161,6 +178,10 @@ See [`docs/README.md`](docs/README.md) for the distinction between current usage
   note    = {Under review}
 }
 ```
+
+## License
+
+This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for the full text.
 
 ## Contact
 

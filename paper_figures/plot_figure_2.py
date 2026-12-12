@@ -1,5 +1,6 @@
-"""Replot recorded experiments. Usage: python paper_figures/plot_fig2.py --out runs/figures
-No model training. Timing data are summaries, not raw repetitions.
+"""Replot Figure 2 from archived observations; no model training.
+Usage: python paper_figures/plot_figure_2.py --out runs/figures
+Timing data are reported summaries, not raw repetitions.
 """
 import sys, json, re, zipfile, hashlib
 from pathlib import Path
@@ -9,7 +10,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, NullFormatter, LogFormatterMathtext, ScalarFormatter
-from plot_inputs import setup, read, json_record as get, reported, digest
+from figure_data import setup, read, json_record as get, reported, digest
 out=setup()
 tr=get('t15/task15_validation.json');pol=get('t16/task16_summary.json');fin=get('t22_new/finite.json');cov=get('checkpoint02_validation.json');const=get('t20/task20_summary.json')
 summary=reported();timing=np.array(summary['timing_rows']);ratios=summary['timing_monitor_ratios'];rr=summary['frozen_label_rmse']
@@ -78,7 +79,7 @@ for l,x,y,co,mk in pts:
  dx,dy=positions[l];f.annotate(l,(x,y),xytext=(dx,dy),textcoords='offset points',ha='left' if l=='DLR' else 'right' if l=='Proj.' else 'center',fontsize=6.3,color=co)
 f.set(xscale='log',yscale='log',xlim=(.72,83),ylim=(.082,2.8),xticks=[1,10,50],yticks=[.1,.3,1,2],xlabel='Time / DLR time',ylabel='Frozen-label RMSE');f.set_xticklabels(['1','10','50']);f.set_yticklabels(['.1','.3','1','2']);title(f,'f','SVD overhead')
 for ax in axes: ax.minorticks_off()
-fig.savefig(out/'Fig2_single_column.pdf');fig.savefig(out/'Fig2_single_column.png',dpi=600);plt.close(fig)
-audit=dict(sources={'record_sha256':{read(k)[0]:digest(read(k)[1]) for k in ['t15/task15_validation.json','t16/task16_summary.json','t22_new/finite.json','checkpoint02_validation.json','t20/task20_summary.json']},'summary_source':summary['source'],'summary_source_sha256':summary['source_sha256'],'records':['t15/task15_validation.json','t16/task16_summary.json','t22_new/finite.json','checkpoint02_validation.json','t20/task20_summary.json'],'timing_scope':'Retained R2.7 reported summary tables; no raw timing repetitions'},convergence=conv,constant=constants,response=pol['groups'],finite=fin['finite'],coverage=cover,coverage_medians={k:float(np.median([r[k] for r in cover])) for k in ['heldout','lower','upper']},timing_rows=timing.tolist(),timing_monitor=[dict(label=l,time=x,rmse=y) for l,x,y,co,mk in pts],width_mm=W*25.4,height_mm=H*25.4)
-(out/'fig2_data_audit.json').write_text(json.dumps(audit,indent=2))
+fig.savefig(out/'figure_2_convergence_and_efficiency.pdf');fig.savefig(out/'figure_2_convergence_and_efficiency.png',dpi=600);plt.close(fig)
+audit=dict(sources={'record_sha256':{read(k)[0]:digest(read(k)[1]) for k in ['t15/task15_validation.json','t16/task16_summary.json','t22_new/finite.json','checkpoint02_validation.json','t20/task20_summary.json']},'summary_source':summary['source'],'summary_source_sha256':summary['source_sha256'],'records':['t15/task15_validation.json','t16/task16_summary.json','t22_new/finite.json','checkpoint02_validation.json','t20/task20_summary.json'],'timing_scope':'Retained reported summary tables; no raw timing repetitions'},convergence=conv,constant=constants,response=pol['groups'],finite=fin['finite'],coverage=cover,coverage_medians={k:float(np.median([r[k] for r in cover])) for k in ['heldout','lower','upper']},timing_rows=timing.tolist(),timing_monitor=[dict(label=l,time=x,rmse=y) for l,x,y,co,mk in pts],width_mm=W*25.4,height_mm=H*25.4)
+(out/'figure_2_data_audit.json').write_text(json.dumps(audit,indent=2))
 print('figure created',audit['coverage_medians'],[(r['seed'],r['stop']['updates'],r['final']['value_error_bound'],r['final']['reference_error'],r['full_gap']) for r in fin['finite']]);print(timing)

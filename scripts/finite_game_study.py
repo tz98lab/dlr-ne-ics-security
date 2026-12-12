@@ -1,6 +1,7 @@
-"""New Task 21 experiment, not historical T20 replay. Exact documented finite game,
-new explicitly specified nuisance-feature/rotation construction, shared initial function.
-Runs uploaded DLRAVI.iteration via reconstructed dependencies and exact target adapter.
+"""Exact finite-game reference study with shared initial value functions.
+Uses a documented nuisance-feature/rotation construction and DLRAVI.iteration
+through reconstructed dependencies and an exact target adapter. This is a fresh
+controlled study, not a replay of the archived reference experiment.
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -11,7 +12,7 @@ import argparse,json,csv
 from pathlib import Path
 import numpy as np
 from scipy.linalg import qr
-from experiments.exp02_convergence_v2 import DLRAVI,FCNNAVI
+from experiments.low_rank_value_iteration import DLRAVI,FCNNAVI
 from src.parameter_bounds import project_network_,project_parameters_
 from src.policy_security import solve_policies
 from threadpoolctl import threadpool_limits

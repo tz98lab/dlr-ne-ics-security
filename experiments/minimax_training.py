@@ -1,6 +1,7 @@
-"""T15: refreshed minimax labels at EVERY outer iteration.
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python experiments/exp02_minimax.py --out results/t15
-The historical exp02_convergence_v2.run_one remains a legacy uniform-action API.
+"""Refreshed minimax labels at every outer iteration.
+Run from the repository root:
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python experiments/minimax_training.py --out results/minimax_training
+The historical low_rank_value_iteration.run_one remains a legacy uniform-action API.
 """
 import argparse,json,platform,sys
 from pathlib import Path
@@ -11,7 +12,7 @@ from threadpoolctl import threadpool_limits,threadpool_info
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from experiments.exp02_convergence_v2 import DLRAVI,FCNNAVI
+from experiments.low_rank_value_iteration import DLRAVI,FCNNAVI
 from src.minimax_training import GameConfig,GameEnv,action_grid,grid_radius,lhs,FiniteBellmanTarget,query
 from src.minimax_diagnostics import payoff_matrix
 from src.end_to_end_diagnostics import evaluate_games
@@ -108,5 +109,5 @@ def main(argv=None):
                 for r in rr[1:]:assert np.allclose(r['initial_values'],rr[0]['initial_values'],atol=1e-12)
         plot(rows,args.out/'exp2_t15_minimax.png')
         data['passed']=True; (args.out/'task15_validation.json').write_text(json.dumps(clean(data),indent=2,allow_nan=False))
-    print('ALL T15 CHECKS PASSED',flush=True)
+    print('ALL MINIMAX CHECKS PASSED',flush=True)
 if __name__=='__main__':main()

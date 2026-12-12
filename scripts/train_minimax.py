@@ -8,7 +8,7 @@ _sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else No
 
 import argparse
 from pathlib import Path
-from experiments.exp02_minimax import main
+from experiments.minimax_training import main
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)

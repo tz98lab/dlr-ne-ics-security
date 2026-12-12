@@ -1,6 +1,6 @@
-"""Reproducible Fig. 3. No simulated or interpolated observations.
-Inputs: packaged archived records and retained reported summary table. T19 only has reported
-summary values available for the plotted budget comparison; no invented SD.
+"""Replot Figure 3 without simulated or interpolated observations.
+Usage: python paper_figures/plot_figure_3.py --out runs/figures
+The time-budget panel uses reported summary values; no uncertainty is invented.
 """
 from pathlib import Path
 import zipfile,json,hashlib,io,re
@@ -10,7 +10,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator,FixedFormatter,NullFormatter
-from plot_inputs import setup, read, reported, digest
+from figure_data import setup, read, reported, digest
 OUT=setup(); sources={}
 def get(suffix,kind='json'):
  n,b=read(suffix);sources[n]=digest(b);return json.loads(b) if kind=='json' else pd.read_csv(io.BytesIO(b))
@@ -99,12 +99,12 @@ f.axhline(.25,c=GR,ls=':',lw=.7);f.set(xlim=(-.5,7.5),ylim=(.1,2.9),yscale='log'
 f.legend(handles=[Line2D([],[],c=B,marker='o',ls='none',label='100: 1.795 s'),Line2D([],[],c=M,marker='^',ls='none',label='1000: 3.391 s')],loc='upper left',frameon=False,handlelength=.8,handletextpad=.3,borderpad=.2,labelspacing=.2)
 for ax in axes:ax.minorticks_off()
 fig.text(.55,.018,'D: DLR; N: no penalty; A: anchor; P/R: pooled/right;\nCP/CR: centered; L: ridge; G/BT: projected GD; F: dense.',ha='center',va='bottom',fontsize=6.2,linespacing=1.15)
-fig.savefig(OUT/'Fig3_single_column.pdf');fig.savefig(OUT/'Fig3_single_column.png',dpi=600);plt.close(fig)
+fig.savefig(OUT/'figure_3_robustness_and_comparisons.pdf');fig.savefig(OUT/'figure_3_robustness_and_comparisons.png',dpi=600);plt.close(fig)
 # Store all plotted numbers and source-level traceability outside the paper.
 lossrow=cs[(cs.n==1000)&(cs.method=='DLR')&(cs['rank']==4)].iloc[0];dense=cs[(cs.n==1000)&(cs.method=='Dense one GD')].iloc[0]
 nomloss=(dense.nominal_mean_mean-lossrow.nominal_mean_mean)/abs(dense.nominal_mean_mean)
 assert np.isclose(nomloss,.001672276,rtol=.002)
 pen.columns=['_'.join(x) for x in pen.columns]
-audit={'source_records_sha256':sources,'summary_source':reported()['source'],'summary_source_sha256':reported()['source_sha256'],'regularization_groups':json.loads(pen.reset_index().to_json(orient='records')),'continuous_summary':json.loads(cs.to_json(orient='records')),'finite_summary':json.loads(cf.to_json(orient='records')),'posthoc':json.loads(ph.to_json(orient='records')),'competitive_summary':json.loads(base.reset_index().to_json(orient='records')),'budget_summary_reported_only':t19,'nominal_loss_fraction':float(nomloss),'paired_difference_mean':float(lossrow.paired_nominal_return_difference_mean),'paired_difference_sample_sd':float(lossrow.paired_nominal_return_difference_sd),'width_mm':W*25.4,'height_mm':H*25.4,'notes':'T17 groups are mean and sample SD of three per-run medians (kappa, tail) and signed gap16. T21 rank summaries cross-checked against individual runs. T19 budget summaries cross-checked against R2.7 and supplied figure audit only; no SD. T12-14 also only summaries located. No new training.'}
-(OUT/'fig3_data_audit.json').write_text(json.dumps(audit,indent=2,ensure_ascii=False))
+audit={'source_records_sha256':sources,'summary_source':reported()['source'],'summary_source_sha256':reported()['source_sha256'],'regularization_groups':json.loads(pen.reset_index().to_json(orient='records')),'continuous_summary':json.loads(cs.to_json(orient='records')),'finite_summary':json.loads(cf.to_json(orient='records')),'posthoc':json.loads(ph.to_json(orient='records')),'competitive_summary':json.loads(base.reset_index().to_json(orient='records')),'budget_summary_reported_only':t19,'nominal_loss_fraction':float(nomloss),'paired_difference_mean':float(lossrow.paired_nominal_return_difference_mean),'paired_difference_sample_sd':float(lossrow.paired_nominal_return_difference_sd),'width_mm':W*25.4,'height_mm':H*25.4,'notes':'Regularization groups use mean and sample SD of three per-run medians and signed gaps. Rank summaries are cross-checked against individual runs. Time-budget summaries come from retained manuscript tables only; no SD. No new training.'}
+(OUT/'figure_3_data_audit.json').write_text(json.dumps(audit,indent=2,ensure_ascii=False))
 print('Fig3 created',W*25.4,H*25.4,nomloss)

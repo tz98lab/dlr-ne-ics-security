@@ -7,7 +7,7 @@ _sys.path.insert(0, str(_REPO_ROOT)) if str(_REPO_ROOT) not in _sys.path else No
 from pathlib import Path
 import json,csv
 import numpy as np
-from scripts.task21_reconstructed_finite import evaluate
+from scripts.finite_game_study import evaluate
 from src.parameter_bounds import default_bounds
 root=_REPO_ROOT/'results'/'t21_finite_new';out=root/'posthoc';out.mkdir(exist_ok=True)
 g=np.load(root/'reconstructed_finite_game.npz');P,R,X,ref=[g[k] for k in ('P','R','X','Vref')];center=X.mean(0);rx=np.max(np.linalg.norm(X,axis=1));rc=np.max(np.linalg.norm(X-center,axis=1));rows=[]

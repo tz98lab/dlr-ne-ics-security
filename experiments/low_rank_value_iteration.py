@@ -1,19 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-Exp. 2 (v2): Reference-relative convergence of DLR-AVI at n=1000.
-T08 disables the historical heuristic plateau estimate.
+Low-rank value-iteration networks, environments, and legacy convergence driver.
+The default entry point delegates to refreshed minimax training; the older
+reference-relative convergence experiment remains available as a legacy API.
+The historical heuristic plateau estimate is disabled.
 
 Changes vs v1:
   1. n=m=1000 (v1 used n=200).
   2. Vectorized env stepping / target computation; Bellman target computed ONCE
      per outer iteration (semi-gradient, reused across inner steps).
   3. Multi-seed (5 seeds) with mean +/- std bands.
-  4. T08 logs frozen-label fitting and comparator objective diagnostics; the
+  4. Frozen-label fitting and comparator objective diagnostics are logged; the
      historical heuristic is retained as a function but not invoked or plotted.
 """
 
 import numpy as np
-# T05: shared parameter projections, including direct script execution.
+# Shared parameter projections, including direct script execution.
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -506,7 +508,7 @@ def main():
         dict(N_b=64,  s_star=10, beta=0.01),
     ]
 
-    # ---- stage mode: python exp02_convergence_v2.py run <cfg_idx> <seed> ----
+    # ---- stage mode: python experiments/low_rank_value_iteration.py run <cfg_idx> <seed> ----
     if len(sys.argv) >= 3 and sys.argv[1] == 'run':
         ci, sd = int(sys.argv[2]), int(sys.argv[3])
         c = configs[ci]
@@ -523,7 +525,7 @@ def main():
               f"err[-1]={res['errors'][-1]:.4f}  kappa[-1]={res['kappas'][-1]:.1f}")
         return
 
-    # ---- plot mode: python exp02_convergence_v2.py plot ----
+    # ---- plot mode: python experiments/low_rank_value_iteration.py plot ----
     agg = []
     for ci, c in enumerate(configs):
         label = f"$N_b={c['N_b']}, s^*={c['s_star']}, \\beta={c['beta']}$"
@@ -595,5 +597,5 @@ if __name__ == '__main__':
         sys.argv.remove('--legacy-uniform')
         main()
     else:
-        from experiments.exp02_minimax import main as minimax_main
+        from experiments.minimax_training import main as minimax_main
         minimax_main()
