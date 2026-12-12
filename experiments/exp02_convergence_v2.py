@@ -1,19 +1,27 @@
 # -*- coding: utf-8 -*-
 """
-Exp. 2 (v2): Convergence of DLR-AVI at n=1000, multi-seed, with Theorem-2
-plateau bound estimation.
+Exp. 2 (v2): Reference-relative convergence of DLR-AVI at n=1000.
+T08 disables the historical heuristic plateau estimate.
 
 Changes vs v1:
   1. n=m=1000 (v1 used n=200).
   2. Vectorized env stepping / target computation; Bellman target computed ONCE
      per outer iteration (semi-gradient, reused across inner steps).
   3. Multi-seed (5 seeds) with mean +/- std bands.
-  4. Estimates the five error sources of Lemma 2 / eq. (lem2) at the converged
-     iterate of the reference config (N_b=512, s*=5, beta=0.01) and draws the
-     theoretical plateau  eps_total/(1-gamma)  as a horizontal line (left panel).
+  4. T08 logs frozen-label fitting and comparator objective diagnostics; the
+     historical heuristic is retained as a function but not invoked or plotted.
 """
 
 import numpy as np
+# T05: shared parameter projections, including direct script execution.
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.parameter_bounds import default_bounds, project_parameters_, project_network_
+from src.spectrum_diagnostics import core_spectrum_stats
+from src.coverage_diagnostics import fitting_metrics
+from src.convergence_diagnostics import network_lipschitz, spectral_tradeoff
+from src.spectral_ablation import rank_aware_penalty, rank_aware_penalty_gradient
 import time
 import matplotlib
 matplotlib.use('Agg')
@@ -74,17 +82,30 @@ class PowerSystemEnv:
         nl = np.sin(diff) + 0.1 * diff**2
         return (self.Kpf @ (self.V_coupling @ nl.sum(axis=2).T)).T
 
-    def step_batch(self, X: np.ndarray, A: np.ndarray, D: np.ndarray) -> np.ndarray:
+    def preprojection_batch(self, X: np.ndarray, A: np.ndarray, D: np.ndarray,
+                            noise: np.ndarray) -> np.ndarray:
         cfg = self.cfg
-        x_next = X + cfg.dt * self.g_power_batch(X)
+        x_next = self.f0_batch(X)
         gate_a = 1.0 / (1.0 + np.exp(-(X - 0.5) * 10))
         x_next += gate_a * (self.Ba_bar @ A.T).T          # diag(gate) Ba_bar A
         logits = X @ self.Wd.T                               # (N, rd)
         gate_d = np.exp(logits - logits.max(axis=1, keepdims=True))
         gate_d /= gate_d.sum(axis=1, keepdims=True)
         x_next += (gate_d * D) @ self.Bd_bar.T
-        x_next += np.random.randn(*X.shape) * cfg.sigma_w
-        return np.clip(x_next, cfg.x_min, cfg.x_max)
+        x_next += noise
+        return x_next
+
+    def f0_batch(self, X: np.ndarray) -> np.ndarray:
+        return X + self.cfg.dt * self.g_power_batch(X)
+
+    def project(self, z: np.ndarray) -> np.ndarray:
+        return np.clip(z, self.cfg.x_min, self.cfg.x_max)
+
+    def step_batch(self, X: np.ndarray, A: np.ndarray, D: np.ndarray,
+                   noise=None) -> np.ndarray:
+        if noise is None:
+            noise = np.random.randn(*X.shape) * self.cfg.sigma_w
+        return self.project(self.preprojection_batch(X, A, D, noise))
 
     def reward_batch(self, X: np.ndarray, A: np.ndarray, D: np.ndarray) -> np.ndarray:
         cfg = self.cfg
@@ -108,12 +129,15 @@ class FullRankValueNN:
         self.m = m
         self.W = np.random.randn(m, n) / np.sqrt(n)
         self.w_out = np.random.randn(m) / np.sqrt(m)
+        self.b = np.zeros(m)  # T02: trainable hidden bias (not low-rank constrained)
+        self.bounds = default_bounds(m)
+        project_network_(self)  # T05: feasible initialization
 
     def forward(self, x):
-        return float(self.w_out @ np.tanh(self.W @ x))
+        return float(self.w_out @ np.tanh(self.W @ x + self.b))
 
     def forward_batch(self, X):
-        return np.tanh(X @ self.W.T) @ self.w_out
+        return np.tanh(X @ self.W.T + self.b) @ self.w_out
 
 
 class LowRankValueNN:
@@ -125,14 +149,17 @@ class LowRankValueNN:
         self.V = np.random.randn(n, r) / np.sqrt(r)
         self.S = np.eye(r) * 0.1
         self.w_out = np.random.randn(m) / np.sqrt(m)
+        self.b = np.zeros(m)  # T02: trainable hidden bias (not low-rank constrained)
+        self.bounds = default_bounds(m)
+        project_network_(self)  # T05: feasible initialization
         self.U, _ = qr(self.U, mode='economic')
         self.V, _ = qr(self.V, mode='economic')
 
     def forward(self, x):
-        return float(self.w_out @ np.tanh(self.U @ (self.S @ (self.V.T @ x))))
+        return float(self.w_out @ np.tanh(self.U @ (self.S @ (self.V.T @ x)) + self.b))
 
     def forward_batch(self, X):
-        return np.tanh((X @ self.V) @ self.S.T @ self.U.T) @ self.w_out
+        return np.tanh((X @ self.V) @ self.S.T @ self.U.T + self.b) @ self.w_out
 
 # ==============================================================================
 # 3. Bellman targets (vectorized, optional action-MC averaging)
@@ -170,7 +197,7 @@ def _clip(g, c=100.0):
 
 class DLRAVI:
     def __init__(self, env, n, m, r, gamma=0.95, lr=0.02, beta=0.01,
-                 s_star=10, trunc_thresh=1e-6):
+                 s_star=10, trunc_thresh=1e-6, spectral_mode="full"):
         self.env = env
         self.n = n
         self.m = m
@@ -178,6 +205,9 @@ class DLRAVI:
         self.gamma = gamma
         self.lr = lr
         self.beta = beta
+        if spectral_mode not in ("full", "rank_aware"):
+            raise ValueError("unknown spectral mode")
+        self.spectral_mode = spectral_mode  # T11: opt-in only; default unchanged
         self.s_star = s_star
         self.trunc_thresh = trunc_thresh
         self.value = LowRankValueNN(n, m, r)
@@ -185,10 +215,14 @@ class DLRAVI:
         self.diag = {}
 
     def spectral_regularizer(self, S):
+        if self.spectral_mode == "rank_aware":
+            return rank_aware_penalty(S, self.r)
         alpha_sq = np.trace(S.T @ S) / S.shape[0]
         return np.linalg.norm(S.T @ S - alpha_sq * np.eye(S.shape[0]), 'fro')
 
     def grad_spectral(self, S):
+        if self.spectral_mode == "rank_aware":
+            return rank_aware_penalty_gradient(S, self.r)[1]
         alpha_sq = np.trace(S.T @ S) / S.shape[0]
         E = S.T @ S - alpha_sq * np.eye(S.shape[0])
         R = np.linalg.norm(E, 'fro')
@@ -202,7 +236,7 @@ class DLRAVI:
         Z = X_batch @ value.V
         H = Z @ value.S.T
         G = H @ value.U.T
-        Phi = np.tanh(G)
+        Phi = np.tanh(G + value.b)
         Phi_prime = 1 - Phi**2
         delta = Phi @ value.w_out - Y
         delta_h = (delta[:, None] * value.w_out[None, :]) * Phi_prime
@@ -220,53 +254,72 @@ class DLRAVI:
         s_star = self.s_star if s_star is None else s_star
         S_hat = S_0.copy()
         w_out_hat = self.value.w_out.copy()
+        b_hat = self.value.b.copy()
+        project_parameters_(S_hat, w_out_hat, b_hat, self.value.bounds)
         Z = X_batch @ V_hat
         U_t = U_hat.T
         mS = np.zeros_like(S_hat); vS = np.zeros_like(S_hat)
         mw = np.zeros_like(w_out_hat); vw = np.zeros_like(w_out_hat)
+        mb = np.zeros_like(b_hat); vb = np.zeros_like(b_hat)
         b1, b2, eps_adam = 0.9, 0.999, 1e-8
         for s in range(1, s_star + 1):
-            Phi = np.tanh(Z @ S_hat.T @ U_t)
+            Phi = np.tanh(Z @ S_hat.T @ U_t + b_hat)
             v_pred = Phi @ w_out_hat
             delta = v_pred - Y
             Phi_prime = 1 - Phi**2
             delta_h = (delta[:, None] * w_out_hat[None, :]) * Phi_prime
             grad_w = Phi.T @ delta / N
+            grad_b = delta_h.mean(axis=0)
             grad_S = (U_hat.T @ delta_h.T) @ Z / N
             grad_S += self.beta * self.grad_spectral(S_hat)
             mS = b1 * mS + (1 - b1) * grad_S
             vS = b2 * vS + (1 - b2) * grad_S**2
             mw = b1 * mw + (1 - b1) * grad_w
             vw = b2 * vw + (1 - b2) * grad_w**2
+            mb = b1 * mb + (1 - b1) * grad_b
+            vb = b2 * vb + (1 - b2) * grad_b**2
             S_hat -= self.lr * (mS / (1 - b1**s)) / (np.sqrt(vS / (1 - b2**s)) + eps_adam)
+            b_hat -= self.lr * (mb / (1 - b1**s)) / (np.sqrt(vb / (1 - b2**s)) + eps_adam)
             w_out_hat -= self.lr * (mw / (1 - b1**s)) / (np.sqrt(vw / (1 - b2**s)) + eps_adam)
-        return S_hat, w_out_hat
+            project_parameters_(S_hat, w_out_hat, b_hat, self.value.bounds)
+        return S_hat, w_out_hat, b_hat
 
     def truncate_and_retract(self, U_hat, V_hat, S_hat):
         U_s, s, Vh_s = svd(S_hat, full_matrices=False)
-        r_eff = min(self.r, np.sum(s > self.trunc_thresh))
-        r_eff = max(1, r_eff)
+        r_eff = self.r  # T05: retain orthonormal columns at zero singular values
         P = U_s[:, :r_eff]
         Sigma = np.diag(s[:r_eff])
         Q = Vh_s[:r_eff, :].T
         self.value.U = U_hat @ P
         self.value.V = V_hat @ Q
         self.value.S = Sigma
-        if r_eff < self.r:
-            pad = self.r - r_eff
-            self.value.U = np.pad(self.value.U, ((0, 0), (0, pad)))
-            self.value.V = np.pad(self.value.V, ((0, 0), (0, pad)))
-            self.value.S = np.pad(self.value.S, ((0, pad), (0, pad)))
 
     def iteration(self, X_batch):
+        current_L = network_lipschitz(self.value.S, self.value.w_out)
         Y = self.bellman.compute_targets(X_batch, self.value, k_avg=1)
         U_hat, V_hat, S_0 = self.basis_augmentation(X_batch, Y)
-        S_hat, w_out_hat = self.inner_loop(U_hat, V_hat, S_0, X_batch, Y)
+        # T08: compare frozen-label objectives on identical data and bases.
+        pred0 = np.tanh((X_batch @ V_hat) @ S_0.T @ U_hat.T + self.value.b) @ self.value.w_out
+        S_hat, w_out_hat, b_hat = self.inner_loop(U_hat, V_hat, S_0, X_batch, Y)
+        pred1 = np.tanh((X_batch @ V_hat) @ S_hat.T @ U_hat.T + b_hat) @ w_out_hat
+        fit = fitting_metrics(pred1, Y, self.spectral_regularizer(S_hat), self.beta,
+                              pred0, self.spectral_regularizer(S_0))
         self.diag = dict(U_hat=U_hat, V_hat=V_hat, S_0=S_0.copy(),
-                         S_hat=S_hat.copy(), w_out_hat=w_out_hat.copy(),
-                         Y=Y.copy(), X_batch=X_batch.copy())
+                         S_hat=S_hat.copy(), w_out_hat=w_out_hat.copy(), b_hat=b_hat.copy(),
+                         Y=Y.copy(), X_batch=X_batch.copy(), fitting=fit)
         self.truncate_and_retract(U_hat, V_hat, S_hat)
         self.value.w_out = w_out_hat
+        self.value.b = b_hat
+        project_network_(self.value)
+        # CP02: diagnostics only; same frozen labels, NOT a self residual or certificate.
+        trade = spectral_tradeoff(S_hat)
+        self.diag['cp02'] = dict(current_L=current_L,
+            augmented_L=network_lipschitz(S_hat,w_out_hat),
+            retracted_L=network_lipschitz(self.value.S,self.value.w_out),
+            post_update_sample_max=float(np.max(np.abs(self.value.forward_batch(X_batch)-Y))),
+            tail_fraction=trade['tail_fraction'], relative_spread=trade['relative_spread'],
+            tail_fro=trade['tail_fro'], tail_op=trade['tail_op'],
+            augmented_kappa=trade['kappa_aug'], retracted_kappa=trade['kappa_post'])
         return self.spectral_regularizer(self.value.S)
 
 
@@ -285,7 +338,7 @@ class FCNNAVI:
 
     def iteration(self, X):
         N = X.shape[0]
-        Phi = np.tanh(X @ self.value.W.T)
+        Phi = np.tanh(X @ self.value.W.T + self.value.b)
         v_pred = Phi @ self.value.w_out
         Y = self.bellman.compute_targets(X, self.value, k_avg=1)
         delta = v_pred - Y
@@ -294,7 +347,9 @@ class FCNNAVI:
         grad_W = self._clip(delta_h.T @ X / N)
         grad_w = self._clip(Phi.T @ delta / N)
         self.value.W -= self.lr * grad_W
+        self.value.b -= self.lr * self._clip(delta_h.mean(axis=0))
         self.value.w_out -= self.lr * grad_w
+        project_network_(self.value)
 
 # ==============================================================================
 # 5. Epsilon_total estimation (five sources of Lemma 2)
@@ -302,7 +357,9 @@ class FCNNAVI:
 
 def estimate_epsilon_total(dlr: DLRAVI, env: PowerSystemEnv,
                            n_eval: int = 2000, seed: int = 123):
-    """Estimate the five error sources at the converged iterate.
+    """Historical heuristic only; NOT a theorem or a priori certificate.
+    Disabled in run_one by T08. Kept for reproducibility of the old figures.
+    Estimate the five error sources at the converged iterate.
 
     Returns dict with per-source terms and the plateau bound eps_total/(1-gamma).
     """
@@ -311,6 +368,7 @@ def estimate_epsilon_total(dlr: DLRAVI, env: PowerSystemEnv,
     d = dlr.diag
     U_hat, V_hat, S_0, S_hat = d['U_hat'], d['V_hat'], d['S_0'], d['S_hat']
     w_hat = d['w_out_hat']
+    b_hat = d['b_hat']
     gamma = dlr.gamma
 
     # Low-noise reference targets (k_avg action-MC averaging)
@@ -334,17 +392,17 @@ def estimate_epsilon_total(dlr: DLRAVI, env: PowerSystemEnv,
         covered |= dist[i] <= delta_cov
 
     # Source (i): basis-subspace approximation, Bridge Lemma form sqrt(N_delta)*eps_app
-    Phi_aug = np.tanh((Xe @ V_hat) @ S_hat.T @ U_hat.T)
+    Phi_aug = np.tanh((Xe @ V_hat) @ S_hat.T @ U_hat.T + b_hat)
     w_ls, *_ = lstsq(Phi_aug, Y_ref)
     resid = Phi_aug @ w_ls - Y_ref
     eps_app = float(np.sqrt(np.mean(resid**2)))
     term_i = np.sqrt(N_delta) * eps_app
 
     # Source (ii): inner-loop suboptimality, sqrt(N_delta * eps_inner)
-    S_short, w_short = dlr.inner_loop(U_hat, V_hat, S_0, Xe, Y_ref, s_star=dlr.s_star)
-    S_long, w_long = dlr.inner_loop(U_hat, V_hat, S_0, Xe, Y_ref, s_star=300)
-    v_short = np.tanh((Xe @ V_hat) @ S_short.T @ U_hat.T) @ w_short
-    v_long = np.tanh((Xe @ V_hat) @ S_long.T @ U_hat.T) @ w_long
+    S_short, w_short, b_short = dlr.inner_loop(U_hat, V_hat, S_0, Xe, Y_ref, s_star=dlr.s_star)
+    S_long, w_long, b_long = dlr.inner_loop(U_hat, V_hat, S_0, Xe, Y_ref, s_star=300)
+    v_short = np.tanh((Xe @ V_hat) @ S_short.T @ U_hat.T + b_short) @ w_short
+    v_long = np.tanh((Xe @ V_hat) @ S_long.T @ U_hat.T + b_long) @ w_long
     gap = v_short - v_long
     eps_inner = float(np.mean(gap**2))
     term_ii = np.sqrt(N_delta * eps_inner)
@@ -397,9 +455,14 @@ def run_one(cfg, K, r, N_b, s_star, beta, lr=0.02, pretrain=50):
     dlr = DLRAVI(env, cfg.n, cfg.m, r, gamma=0.95, lr=lr, beta=beta,
                  s_star=s_star)
     errors, residuals, kappas = [], [], []
+    fit_log = []
+    cp02_log = []
+    spectra = []
     for k in range(K):
         X = env.sample_states(N_b)
         dlr.iteration(X)
+        fit_log.append(dlr.diag["fitting"])
+        cp02_log.append(dlr.diag["cp02"])
         Xe = env.sample_states(1000)
         errors.append(float(np.max(np.abs(dlr.value.forward_batch(Xe)
                                           - V_ref.forward_batch(Xe)))))
@@ -407,12 +470,19 @@ def run_one(cfg, K, r, N_b, s_star, beta, lr=0.02, pretrain=50):
         Vb = dlr.value.forward_batch(Xb)
         Yb = dlr.bellman.compute_targets(Xb, dlr.value, k_avg=1)
         residuals.append(float(np.max(np.abs(Yb - Vb))))
-        sv = svd(dlr.value.S, compute_uv=False)
-        kappas.append(float(sv[0] / max(sv[-1], 1e-12)))
+        stats = core_spectrum_stats(dlr.value.S)
+        spectra.append(stats)
+        kappas.append(stats["kappa"])
     out = dict(errors=np.array(errors), residuals=np.array(residuals),
-               kappas=np.array(kappas))
-    if s_star == 10 and beta > 0 and N_b == 512:
-        out['eps_est'] = estimate_epsilon_total(dlr, env)
+               kappas=np.array(kappas),
+               sigma_min=np.array([d["sigma_r"] for d in spectra]),
+               spectral_penalty=np.array([d["R_spectral"] for d in spectra]),
+               relative_spread=np.array([np.nan if d["relative_spread"] is None else d["relative_spread"] for d in spectra]),
+               numerical_rank=np.array([d["numerical_rank"] for d in spectra]))
+    out.update({"fit_"+key:np.array([d[key] for d in fit_log]) for key in fit_log[0]} if fit_log else {})
+    out.update({"cp02_"+key:np.array([np.nan if d[key] is None else d[key] for d in cp02_log],dtype=float) for key in cp02_log[0]} if cp02_log else {})
+    # T08: legacy heuristic is not an a priori plateau certificate.
+    # Do not compute or plot it in new runs; archived outputs are retained.
     return out
 
 # ==============================================================================
@@ -422,7 +492,7 @@ def run_one(cfg, K, r, N_b, s_star, beta, lr=0.02, pretrain=50):
 def main():
     import sys, json, os
     print("=" * 70)
-    print("  Exp. 2 (v2): Convergence at n=1000, multi-seed + Thm-2 plateau")
+    print("  Exp. 2 (v2): Reference-relative uniform-action error, multi-seed")
     print("=" * 70)
     K = 120
     r = 20
@@ -443,39 +513,29 @@ def main():
         cfg = PowerSystemConfig(n=1000, seed=sd)
         t0 = time.time()
         res = run_one(cfg, K, r, c['N_b'], c['s_star'], c['beta'], lr=LR)
-        np.savez(f'exp2_v2_cfg{ci}_seed{sd}.npz',
+        np.savez(f'exp2_cp02_fit_cfg{ci}_seed{sd}.npz',
                  errors=res['errors'], residuals=res['residuals'],
-                 kappas=res['kappas'])
-        if 'eps_est' in res:
-            with open(f'exp2_v2_cfg{ci}_seed{sd}_eps.json', 'w') as f:
-                json.dump(res['eps_est'], f)
+                 kappas=res['kappas'], sigma_min=res['sigma_min'],
+                 spectral_penalty=res['spectral_penalty'], relative_spread=res['relative_spread'],
+                 numerical_rank=res['numerical_rank'],
+                 **{k:v for k,v in res.items() if k.startswith(('fit_','cp02_'))})
         print(f"cfg{ci} seed{sd} done in {time.time()-t0:.0f}s  "
               f"err[-1]={res['errors'][-1]:.4f}  kappa[-1]={res['kappas'][-1]:.1f}")
         return
 
     # ---- plot mode: python exp02_convergence_v2.py plot ----
     agg = []
-    eps_est = None
     for ci, c in enumerate(configs):
         label = f"$N_b={c['N_b']}, s^*={c['s_star']}, \\beta={c['beta']}$"
         runs = []
         for sd in seeds:
-            fn = f'exp2_v2_cfg{ci}_seed{sd}.npz'
+            fn = f'exp2_cp02_fit_cfg{ci}_seed{sd}.npz'
             if not os.path.exists(fn):
                 print(f"MISSING {fn}"); continue
             d = np.load(fn)
             runs.append(dict(errors=d['errors'], residuals=d['residuals'],
                              kappas=d['kappas']))
-            ef = f'exp2_v2_cfg{ci}_seed{sd}_eps.json'
-            if os.path.exists(ef):
-                with open(ef) as f:
-                    eps_est = json.load(f)
         agg.append(dict(label=label, runs=runs))
-    if eps_est:
-        print("\n=== Epsilon_total breakdown ===")
-        for k0, v0 in eps_est.items():
-            print(f"  {k0}: {v0:.4e}" if isinstance(v0, float) else f"  {k0}: {v0}")
-
     # ---- Plot ----
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
     colors = ['C0', 'C1', 'C2', 'C3']
@@ -488,20 +548,9 @@ def main():
         ax.semilogy(k_axis, mean, '-', color=colors[i], label=a['label'])
         ax.fill_between(k_axis, mean - std, mean + std, color=colors[i], alpha=0.2)
     ax.semilogy(k_axis, 0.95**k_axis, 'k--', lw=1.5, alpha=0.7, label=r'$\gamma^k$')
-    if eps_est:
-        E0 = np.mean([r0['errors'][0] for r0 in agg[0]['runs']])
-        plateau_rel = eps_est['plateau'] / E0
-        ax.axhline(plateau_rel, color='k', ls=':', lw=2)
-        import matplotlib.ticker as mticker
-        ax.text(1, plateau_rel * 0.3,
-                'Thm.~2 plateau bound ' + r'$\varepsilon_{\mathrm{total}}/(1-\gamma)$'
-                + f'$\\approx{eps_est["plateau"]:.1e}$ (a priori)',
-                color='k', fontsize=9)
-        ax.set_ylim(bottom=1e-3, top=max(2.0, plateau_rel * 3))
-        print(f"\nPlateau bound (rel.): {plateau_rel:.3e}")
     ax.set_xlabel('Iteration $k$', fontsize=12)
-    ax.set_ylabel(r'Relative $\|V^{(k)} - V_{\mathrm{ref}}\|_\infty$', fontsize=12)
-    ax.set_title('Convergence of DLR-NE (Theorem 2)', fontsize=13, fontweight='bold')
+    ax.set_ylabel('Relative sampled max reference error', fontsize=12)
+    ax.set_title('Reference-relative uniform-action error', fontsize=13, fontweight='bold')
     ax.legend(fontsize=8); ax.grid(True, alpha=0.3, which='both')
 
     ax = axes[1]
@@ -511,25 +560,28 @@ def main():
         ax.semilogy(k_axis, mean, '-', color=colors[i], label=a['label'])
         ax.fill_between(k_axis, mean - std, mean + std, color=colors[i], alpha=0.2)
     ax.set_xlabel('Iteration $k$', fontsize=12)
-    ax.set_ylabel('Bellman residual', fontsize=12)
-    ax.set_title('Bellman Residual', fontsize=13, fontweight='bold')
+    ax.set_ylabel('Sampled uniform-action residual', fontsize=12)
+    ax.set_title('Sampled residual', fontsize=13, fontweight='bold')
     ax.legend(fontsize=8); ax.grid(True, alpha=0.3, which='both')
 
     ax = axes[2]
     for i, a in enumerate(agg):
         Ka = np.array([r0['kappas'] for r0 in a['runs']])
-        mean, std = Ka.mean(0), Ka.std(0)
-        ax.semilogy(k_axis, mean, '-', color=colors[i], label=a['label'])
-        ax.fill_between(k_axis, mean - std, mean + std, color=colors[i], alpha=0.2)
+        finite_all = np.isfinite(Ka).all(axis=0)
+        mean, std = np.full(Ka.shape[1], np.nan), np.full(Ka.shape[1], np.nan)
+        mean[finite_all], std[finite_all] = Ka[:, finite_all].mean(0), Ka[:, finite_all].std(0)
+        n_bad = int(np.count_nonzero(~np.isfinite(Ka)))
+        ax.semilogy(k_axis, mean, '-', color=colors[i], label=f'{a["label"]} (rank-def. {n_bad})')
+        ax.fill_between(k_axis, np.maximum(1., mean - std), mean + std, color=colors[i], alpha=0.2)
     ax.set_xlabel('Iteration $k$', fontsize=12)
     ax.set_ylabel(r'Condition number $\kappa(S^{(k)})$', fontsize=12)
     ax.set_title('Condition Number Trajectory', fontsize=13, fontweight='bold')
     ax.legend(fontsize=8); ax.grid(True, alpha=0.3, which='both')
 
     plt.tight_layout()
-    plt.savefig('exp2_convergence_v2.png', dpi=300, bbox_inches='tight')
+    plt.savefig('exp2_t06_spectrum_convergence.png', dpi=300, bbox_inches='tight')
     plt.close(fig)
-    print("\n[Saved] exp2_convergence_v2.png")
+    print("\n[Saved] exp2_t06_spectrum_convergence.png")
     if eps_est:
         print("\n=== Epsilon_total breakdown ===")
         for k0, v0 in eps_est.items():
@@ -537,4 +589,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # T15: formal default is refreshed mixed-strategy finite-game training.
+    # Historical API/main preserved only for reproducibility.
+    if '--legacy-uniform' in sys.argv:
+        sys.argv.remove('--legacy-uniform')
+        main()
+    else:
+        from experiments.exp02_minimax import main as minimax_main
+        minimax_main()

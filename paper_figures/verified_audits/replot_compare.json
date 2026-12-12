@@ -1,0 +1,47 @@
+{
+  "1": {
+    "same_size": true,
+    "identical_render": true,
+    "pixel_difference_fraction": 0.0,
+    "mean_absolute_channel_difference": 0.0,
+    "text_equal": true
+  },
+  "2": {
+    "same_size": true,
+    "identical_render": true,
+    "pixel_difference_fraction": 0.0,
+    "mean_absolute_channel_difference": 0.0,
+    "text_equal": true
+  },
+  "3": {
+    "same_size": true,
+    "identical_render": true,
+    "pixel_difference_fraction": 0.0,
+    "mean_absolute_channel_difference": 0.0,
+    "text_equal": true
+  },
+  "fig1_audit_exact_fields": [
+    "spectral_curves",
+    "paired_rank_accuracy",
+    "rank_sweep",
+    "local",
+    "truncation",
+    "width_mm",
+    "height_mm"
+  ],
+  "fig1_audit_differing_fields": [],
+  "fig3_audit_exact_fields": [
+    "regularization_groups",
+    "continuous_summary",
+    "finite_summary",
+    "posthoc",
+    "competitive_summary",
+    "budget_summary_reported_only",
+    "nominal_loss_fraction",
+    "paired_difference_mean",
+    "paired_difference_sample_sd",
+    "width_mm",
+    "height_mm"
+  ],
+  "fig3_audit_differing_fields": []
+}

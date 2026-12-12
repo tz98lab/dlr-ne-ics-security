@@ -1,0 +1,12 @@
+{
+  "pilot_seconds": 1.281041463999827,
+  "pool_seconds": 0.1771273510003084,
+  "pool": {
+    "feature_rows": 756,
+    "left_columns": 84,
+    "pooled_defect": 11.112389140390414,
+    "anchor_defect": 20.80470692236333,
+    "pooled_tail": 11.112389140390412,
+    "left_tail": 0.9876764073405998
+  }
+}

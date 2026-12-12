@@ -1,0 +1,102 @@
+{
+  "source": "Available R2.7 manuscript tables (T12-T14 and T19) and supplied Fig.3 audit; rounded summaries only, not raw timing repeats. R2.8 source unavailable.",
+  "source_sha256": "da222bc9b82ee447877bd008ec6008d4d2b42cd6c602a359ce0362ea96cf1fa8",
+  "timing_rows_columns": [
+    "n",
+    "frozen_dense1_over_dlr",
+    "frozen_dense10_over_dlr",
+    "game_dense1_over_dlr",
+    "game_dense10_over_dlr"
+  ],
+  "timing_rows": [
+    [
+      100,
+      0.116,
+      0.644,
+      0.969,
+      1.08
+    ],
+    [
+      500,
+      0.95,
+      7.84,
+      1.55,
+      1.69
+    ],
+    [
+      1000,
+      1.94,
+      16.59,
+      2.35,
+      2.99
+    ],
+    [
+      2000,
+      4.18,
+      38.72,
+      4.8,
+      7.23
+    ]
+  ],
+  "timing_monitor_ratios": {
+    "Ordinary one step": 1.525,
+    "Monitor every update": 33.288,
+    "Monitor every five updates": 7.778,
+    "Actual rank projection": 52.519,
+    "Ordinary ten steps": 13.786
+  },
+  "frozen_label_rmse_order": [
+    "DLR",
+    "ordinary dense-one",
+    "ordinary dense-ten",
+    "dense-one with rank projection"
+  ],
+  "frozen_label_rmse": [
+    0.354,
+    1.652,
+    0.117,
+    1.649
+  ],
+  "budget_summary_reported_only": [
+    [
+      "Selected DLR",
+      0.697,
+      0.164
+    ],
+    [
+      "Fixed anchor",
+      0.694,
+      0.164
+    ],
+    [
+      "Centered pooled",
+      0.698,
+      0.175
+    ],
+    [
+      "Centered fixed right",
+      0.657,
+      0.155
+    ],
+    [
+      "Projected GD/BT",
+      0.631,
+      0.781
+    ],
+    [
+      "Ridge",
+      0.501,
+      0.566
+    ],
+    [
+      "Dense (ten-step)",
+      0.585,
+      2.023
+    ],
+    [
+      "Ordinary dense-one",
+      0.611,
+      2.023
+    ]
+  ]
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "path": "results/t15/n1000_seed0_dense_minimax.npz",
+    "bytes": 7480728,
+    "sha256": "2d7096cd36a4bbe45ffa31653d77637126b95f9d74ee94fea36c891443b6457c"
+  },
+  {
+    "path": "results/t15/n1000_seed1_dense_minimax.npz",
+    "bytes": 7480619,
+    "sha256": "f188ff02a3fe3ba7d09e1e8a9c2a06ac3201a71cd96d21bcb7107eb6473b4dfc"
+  },
+  {
+    "path": "results/t15/n1000_seed2_dense_minimax.npz",
+    "bytes": 7481951,
+    "sha256": "39d9522b86d5cd7e7ca405363cb8c48d65aadabba78285488bd3436714eb38d4"
+  },
+  {
+    "path": "results/t18/n1000_seed0_pilot.npz",
+    "bytes": 1872743,
+    "sha256": "f0082f4316162320976cd5d70ec9d7f4f0c6f53795e91185bfd781be26abe41e"
+  },
+  {
+    "path": "results/t18/n1000_seed1_pilot.npz",
+    "bytes": 1872665,
+    "sha256": "1fea6a533caa981e1413f57fce7ef3103700e9585b15eb1f1d74a77fbe8fc5c4"
+  },
+  {
+    "path": "results/t18/n1000_seed2_pilot.npz",
+    "bytes": 1872839,
+    "sha256": "45e3f536ef4594ce05422a1309ef3c7822a0afb27c006420a45c032b6d92ac72"
+  },
+  {
+    "path": "results/t19/budget_1000_5_dense.npz",
+    "bytes": 7682103,
+    "sha256": "a9799af1d580d7b4a2f79f3e5dfa4acb4efcc3cb636fc8285e24ba8369fb70af"
+  },
+  {
+    "path": "results/t19/budget_1000_5_dense1.npz",
+    "bytes": 7682105,
+    "sha256": "49a5281e8f5497e39e6bb2cb9d6ebef5a44134194285f374073c9f8b924c48c2"
+  },
+  {
+    "path": "results/t19/budget_1000_6_dense.npz",
+    "bytes": 7677051,
+    "sha256": "0f87bbc0c06bba9dbe223fe654ba79164b6ed7513c1b06cf45ac528739140463"
+  },
+  {
+    "path": "results/t19/budget_1000_6_dense1.npz",
+    "bytes": 7677053,
+    "sha256": "c7ca8ad0831eef2f7486aebe99d2672b6d811444b0fb7574a15e8b34e25f3734"
+  },
+  {
+    "path": "results/t19/budget_1000_7_dense.npz",
+    "bytes": 7680021,
+    "sha256": "fb058d183863955f458b46b32493fa3a26a4888875bef374f0663a54d5a1f7f7"
+  },
+  {
+    "path": "results/t21_continuous_n1000_s21100/n1000_seed21100_rank0.npz",
+    "bytes": 7408750,
+    "sha256": "9da9b378ce3b83081518d77f48f6e1f26a4d05e470b29d4f840eaa20bce04e26"
+  },
+  {
+    "path": "results/t21_continuous_n1000_s21101/n1000_seed21101_rank0.npz",
+    "bytes": 7415285,
+    "sha256": "71480f39787b73f4b797c7d8fe1f9f5bbf7bc7b9ff5b43b13f2b0f6042695911"
+  },
+  {
+    "path": "results/t21_continuous_n1000_s21102/n1000_seed21102_rank0.npz",
+    "bytes": 7410533,
+    "sha256": "7017d75116fe8ac13063919e027e235a9b1a2d3bd54770ab85b1f4867a821b09"
+  }
+]

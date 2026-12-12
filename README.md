@@ -1,189 +1,87 @@
-# DLR-NE for ICS Security Games
+# DLR-NE: dynamical low-rank equilibrium computation
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+Research implementation accompanying *Dynamical low-rank equilibrium computation for stochastic games between advanced persistent threats and moving target defense*. Version 2 (resubmission), Automatica submission 26-2265.
 
-> **Dynamical Low-Rank Equilibrium Computation for Stochastic Games between Advanced Persistent Threats and Moving Target Defense**
->
-> Regular Paper, under review at *Automatica* (resubmitted October 2026)
+**Version 2 (resubmission): archived-evidence and reproducibility package (prepared for author-controlled publication).** This package contains the available recovered DLR/FCNN implementation, refreshed finite-action minimax experiments, synthetic finite and continuous testbeds, and archived numerical evidence. It does not constitute an exact recovery of every historical experiment driver or record. The project is a numerical research benchmark, not a controller for deployment on an operational power grid.
 
-## Overview
+## Version history
 
-This repository contains the implementation and experimental validation of the **Dynamical Low-Rank Nash Equilibrium (DLR-NE)** algorithm for computing Nash equilibria in high-dimensional Industrial Control System (ICS) security games.
+This repository tracks the code accompanying the paper's revision history:
 
-The strategic interaction between **Advanced Persistent Threats (APTs)** and **Moving Target Defenses (MTDs)** is modeled as a two-player zero-sum stochastic game over a continuous state space of dimension $n \sim 10^3$–$10^4$. The key insight is that the physical low-rank coupling of attack and defense channels (a structural property inherent to ICS network topology) enables tractable low-rank neural-network approximation of the equilibrium value function, reducing per-iteration complexity from $\mathcal{O}(n^2)$ to $\mathcal{O}(nr^2)$, a $\Theta(n/r^2)$ speedup.
-
-### Core Theoretical Contributions
-
-| Theorem | Statement | Experiment |
+| Version | Access | Description |
 |:---|:---|:---|
-| **Theorem 1** | Global low-rank approximation error bound for the optimal value function $V^*$ | [Exp. 1](#exp1) |
-| **Theorem 2** | Geometric convergence of DLR-NE with explicit steady-state error decomposition | [Exp. 2](#exp2) |
-| **Theorem 3** | Per-iteration complexity $\mathcal{O}(nr^2)$ and speedup $\Theta(n/r^2)$ over full-rank baselines | [Exp. 3](#exp3) |
-| **Corollary 1** | Game-theoretic robustness: equilibrium sensitivity is controlled by the condition number $\kappa(S)$ | [Exp. 4](#exp4) |
+| **v2 (current, `main`)** | default branch | Code accompanying the resubmitted manuscript (v2): refreshed minimax experiments, archived numerical evidence |
+| v2.0-resubmission | `git checkout v2.0-resubmission` | Snapshot of the original v2 experiments (Exp 1–6) |
+| v1.0-submission | `git checkout v1.0-submission` | Code as of the first submission |
 
----
+The `legacy-v2` branch preserves the earlier experiment drivers for comparison.
 
-## Repository Structure
+## Installation and quick start
 
-```
-dlr-ne-ics-security/
-├── src/                          # Core algorithmic modules
-│   ├── environment.py            # Synthetic nonlinear power-system dynamics
-│   ├── networks.py               # Low-rank and full-rank neural networks
-│   ├── bellman.py                # Bellman operator and greedy Nash policy extractor
-│   ├── dlra_vi.py                # Algorithm 1: DLR-NE
-│   └── utils.py                  # FLOPs accounting, EYM error, metrics
-│
-├── experiments/                  # Experimental scripts (one per theorem)
-│   ├── exp01_truncation_error.py     # Theorem 1: Low-rank truncation error
-│   ├── exp02_convergence.py          # Theorem 2: Convergence of DLR-NE
-│   ├── exp03_complexity.py           # Theorem 3: Computational complexity
-│   ├── exp04_robustness.py           # Corollary 1: Game-theoretic robustness
-│   ├── exp05_tradeoff.py             # Compression-accuracy Pareto frontier
-│   └── exp06_ablation.py             # Ablation: necessity of basis augmentation
-│
-├── data/                         # Generated datasets (excluded from git)
-├── results/                      # Figures and logs (excluded from git)
-├── notebooks/                    # Prototyping and visualization
-├── requirements.txt              # Python dependencies
-└── README.md                     # This file
-```
-## Installation
-
-### Prerequisites
-
-- Python >= 3.10
-- NumPy, SciPy, Matplotlib, PyTorch (CPU or CUDA)
-
-### Quick Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/tz98lab/dlr-ne-ics-security.git
-cd dlr-ne-ics-security
-
-# Create a virtual environment (recommended)
-python -m venv venv
-source venv/bin/activate        # Linux/Mac
-# venv\Scripts\activate         # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-```
-### Requirements
-
-```text
-numpy>=1.24.0
-scipy>=1.10.0
-matplotlib>=3.7.0
-torch>=2.0.0
+```sh
+python -m venv .venv
+# POSIX; on Windows use the corresponding activation command
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
+python run_minimax.py --n 100 --seeds 0 --steps 2 --out runs/smoke
 ```
 
-## Experiments
+The smoke example performs two fresh outer minimax updates only. It does not reproduce a paper experiment. `requirements-tested.txt` records the tested local versions, not the original environment of every archived run. Outputs are written to a new directory. No saved checkpoint is overwritten.
 
-All experiments are self-contained and can be run independently. Each script generates figures in the `results/figures/` directory.
+## Method and experiments
 
-> **Note on Scale**: The default configurations use $n=200$ for rapid demonstration. To reproduce the full-scale results reported in the paper ($n \sim 10^3$), modify the `PowerSystemConfig` at the top of each script (see inline comments).
+- `experiments/exp02_convergence_v2.py`: retained numerical network classes and DLR/FCNN update implementation. Its legacy standalone `main` and `BellmanTarget` use uniform-action evaluation and must **not** be used as the revised minimax algorithm.
+- `src/minimax_training.py`, `src/end_to_end_diagnostics.py`, `src/policy_security.py`: finite-action payoff averages over noise, primal/dual LP security envelopes and refreshed targets. Recovered helper interfaces, not the original missing historical helper files. Rows (attacker) minimize, columns (defender) maximize.
+- `run_minimax.py`: new explicit entry point, using `experiments/exp02_minimax.py`; DLR minimax is the default, dense minimax and joint-uniform DLR are optional comparators.
+- `task21_reconstructed_finite.py`, `task21_reconstructed_continuous.py`: independently executed finite-reference and continuous storage/rank studies; reconstructed interface and documented new seeds.
+- `task22_validate.py`: empirical versus conditional certified stopping, finite references, basis rotations and residual diagnostics.
+- `task23_verify_evidence.py`, `task23_archive_audit.py`: independent checkpoint/record checks; no retraining.
 
-### <a name="exp1"></a> Exp. 1: Low-Rank Truncation Error (Theorem 1)
+### Repeat the minimax comparison with a new output directory
 
-Validates that the truncation error $\|V_{\mathrm{full}} - \widehat{V}_r\|_\infty$ decays with rank $r$ and aligns with the Eckart-Young-Mirsky theoretical prediction.
-
-```bash
-python experiments/exp01_truncation_error.py
+```sh
+python run_minimax.py --n 100 1000 --seeds 0 1 2 --steps 60 --batch 12 --draws 4 --rank 4 --inner 10 --modes dlr_minimax dlr_uniform dense_minimax --out runs/minimax_comparison
 ```
 
-**Output**: `results/figures/exp1_truncation_error.png`  
-**Expected**: Measured error (blue circles) tracks the theoretical bound $L_\phi \|w_{\mathrm{out}}^*\|_2 R_{\mathcal{X}} \epsilon_{\mathrm{EYM}}(r)$ (purple dashed line); singular-value spectrum shows rapid decay.
+The reconstructed implementation is not guaranteed to match all historical parameters bitwise. In the continuous setting, discretized actions and Monte Carlo labels are numerical targets, not the exact continuous-action Bellman operator.
 
-### <a name="exp2"></a> Exp. 2: Convergence of DLR-NE (Theorem 2)
+### Independent studies (fresh outputs)
 
-Validates geometric convergence with rate $\gamma$ and the explicit steady-state error neighborhood $\varepsilon_{\mathrm{total}}/(1-\gamma)$.
-
-```bash
-python experiments/exp02_convergence.py
+```sh
+python task21_reconstructed_finite.py --out runs/finite
+python task21_reconstructed_continuous.py --n 100 --out runs/continuous_100
+python task21_reconstructed_continuous.py --n 1000 --seeds 21100 --out runs/continuous_1000_21100
+python task22_validate.py --part controls --out runs/stopping
+python task22_validate.py --part finite --out runs/stopping
 ```
 
-**Output**: `results/figures/exp2_convergence.png`  
-**Expected**: Error curves first decay along the $\gamma^k$ envelope, then bend into a plateau dominated by the inner-loop budget $s^*$ (halving $s^*$ costs a factor of $\approx 20$ in accuracy); the batch size $N_b$ has a comparatively negligible effect.
+Repeat the thousand-dimensional continuous run separately for seeds 21101 and 21102 using fresh paths. `task22_validate.py --part 100` and `--part 1000` execute the continuous stopping experiments. The historical `task21_finite_truncation.py`, `task21_accounting.py` write to fixed paths under `results/`; use **only in a separate working copy** with the full checkpoints present, not on the archived evidence.
 
-### <a name="exp3"></a> Exp. 3: Computational Complexity (Theorem 3)
+### Evidence verification
 
-Validates the $\mathcal{O}(nr^2)$ per-iteration complexity and the $\Theta(n/r^2)$ speedup over full-rank FC-NN baselines.
+The smaller archive contains numerical JSON/CSV records and small NPZ files. The large checkpoints are listed by exact relative path, byte size and SHA-256 in `large_checkpoints_manifest.json`. Restore them from the existing author handoff with:
 
-```bash
-python experiments/exp03_complexity.py
+```sh
+python hydrate_checkpoints.py --source /path/to/archived/project/code
+python task23_verify_evidence.py --out runs/evidence_audit.json
+python task23_archive_audit.py --out runs/rank_audit
 ```
 
-**Output**: `results/figures/exp3_complexity.png`  
-**Expected**: DLR-NE scales linearly in $n$ (slope 1 in log-log), FC-NN scales quadratically (slope 2); measured FLOPs speedup $\approx 12\times$ (wall-clock $\approx 4\times$) at $n=2000, r=10$.
+Alternatively extract all numbered checkpoint add-on ZIPs into the repository root. The add-ons contain original model files, not reconstructed substitutes. `task23_verify_evidence.py` requires the three large T21 dense checkpoints; the T18 audit uses the included small T18 checkpoints. Archived JSON/CSV records can be inspected without the large files. Use the provided SHA-256 manifest to check integrity.
 
-### <a name="exp4"></a> Exp. 4: Game-Theoretic Robustness (Corollary 1)
+## Reproduce the three paper figures
 
-Validates the linear relation $\|V(\cdot;\pi_D,\pi_A) - V(\cdot;\tilde{\pi}_D,\pi_A)\|_\infty \le L_\kappa \|\Delta S\|_F$ with a finite, $\beta$-tunable sensitivity constant $L_\kappa$ certified by the condition number $\kappa(S)$ (an a priori worst-case certificate).
-
-```bash
-python experiments/exp04_robustness.py
+```sh
+python paper_figures/plot_fig1.py --out runs/figures
+python paper_figures/plot_fig2.py --out runs/figures
+python paper_figures/plot_fig3.py --out runs/figures
 ```
 
-**Output**: `results/figures/exp4_robustness.png`  
-**Expected**: Value deviation is linear in $\|\Delta S\|_F$ with slope decreasing in spectral regularization weight $\beta$; $\kappa(S)$ is compressed by increasing $\beta$.
+All three plotting scripts have been recovered and tested on the packaged records. The regenerated figures match the v2 revision embedded figures in the tested renderer. See `paper_figures/README.md` for input provenance, summary-only timing limitations, reference PDFs and numeric audits. This step does not require the large checkpoint add-ons or rerun training.
 
-### <a name="exp5"></a> Exp. 5: Compression–Accuracy Trade-off
+## Figure-to-evidence map and limitations
 
-Explores the Pareto frontier between compression ratio and equilibrium policy utility.
+See `EVIDENCE_MAP.md`. Do not interpret sampled residuals, restricted finite-horizon responses, or nominal returns as a continuous-state uniform-error or full-response certificate. Finite-game reference bounds use floating-point arithmetic; they are not interval-arithmetic certificates. Storage counts exclude optimizer and environment workspace. Timings depend on implementation, hardware and operation scope; they do not establish equal-accuracy end-to-end equilibrium speedups. Historical timing/perturbation records and T19/T20 materials are incomplete.
 
-```bash
-python experiments/exp05_tradeoff.py
-```
-
-**Output**: `results/figures/exp5_tradeoff.png`  
-**Expected**: Sweet spot at $r = 5$: $\approx 94\%$ parameter compression at $\approx 2.3\%$ utility loss.
-
-### <a name="exp6"></a> Exp. 6: Ablation—Necessity of Basis Augmentation
-
-Compares three variants: (i) full Algorithm 1, (ii) fixed basis, (iii) no retraction.
-
-```bash
-python experiments/exp06_ablation.py
-```
-
-**Output**: `results/figures/exp6_ablation.png`  
-**Expected**: Fixed-basis variant stagnates; no-retraction variant is unstable; full Algorithm 1 achieves stable decay at controlled cost.
-
-## Reproducibility Statement
-
-All random seeds are fixed and reported. Each experiment script is self-contained and can be executed on a standard laptop (CPU-only) for the default $n=200$ configuration. Full-scale experiments ($n \sim 10^3$) were conducted on an Intel Xeon Gold 6248R with an NVIDIA A100 40GB GPU (used only for accelerating full-rank baselines).
-
-Key hyperparameters:
-- Discount factor: $\gamma = 0.95$
-- Activation: $\tanh$ ($L_\phi = 1$)
-- Batch size: $N_b = 512$ (LHS)
-- Inner-loop steps: $s^* = 10$
-- Spectral regularization: $\beta = 0.1$ (default)
-
-See `src/utils.py` and individual experiment scripts for complete parameter lists.
-
-## Citation
-
-If you use this code, please cite:
-
-```bibtex
-@article{dlrne2026,
-  title={Dynamical Low-Rank Equilibrium Computation for Stochastic Games between Advanced Persistent Threats and Moving Target Defense},
-  author={Tian, Zijian and Zhang, He and Chen, Xinjie and Wang, Wenhai and Liu, Xinggao},
-  journal={Automatica},
-  year={2026},
-  note={Under review}
-}
-```
-
-## License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
-## Contact
-
-For questions regarding the code or experiments, please open an issue on GitHub.
-For questions regarding the theoretical content, please refer to the manuscript submitted to *Automatica*.
+No journal review files, unpublished response letter, manuscript source, or author photos are included. The authors must confirm the license and intended distribution terms before publication. The available archive is now exhausted; missing historical drivers and raw timing/perturbation records are explicitly documented rather than claimed to be recoverable.

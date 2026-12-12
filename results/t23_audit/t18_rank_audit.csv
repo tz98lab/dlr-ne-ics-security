@@ -1,0 +1,61 @@
+n,seed,mode,file,stored_scalars,fixed_inner_trainable_scalars,entropy_effective_rank,numerical_rank,rank_type
+1000,0,dlr_default,n1000_seed0_dlr_default.npz,10016,2064,3.640384507745177,4,hidden weight
+1000,0,dlr_none,n1000_seed0_dlr_none.npz,10016,2064,3.674664969471245,4,hidden weight
+1000,0,fixed_anchor,n1000_seed0_fixed_anchor.npz,10016,2016,3.236161056108721,4,hidden weight
+1000,0,fixed_pool,n1000_seed0_fixed_pool.npz,10016,2016,1.0152721874156332,4,hidden weight
+1000,0,fixed_pool_center,n1000_seed0_fixed_pool_center.npz,10016,2016,1.0459192406564217,4,hidden weight
+1000,0,fixed_right,n1000_seed0_fixed_right.npz,10000,6000,1.0117244545697133,4,hidden weight
+1000,0,fixed_right_center,n1000_seed0_fixed_right_center.npz,10000,6000,1.0245239945620639,4,hidden weight
+1000,0,linear,n1000_seed0_linear.npz,4028,10,,,linear feature model (not comparable)
+1000,0,projected_bt,n1000_seed0_projected_bt.npz,10016,,2.2881560850762006,4,hidden weight
+1000,0,projected_gd,n1000_seed0_projected_gd.npz,10016,,2.595665606556492,4,hidden weight
+1000,1,dlr_default,n1000_seed1_dlr_default.npz,10016,2064,3.2576724899995213,4,hidden weight
+1000,1,dlr_none,n1000_seed1_dlr_none.npz,10016,2064,3.3995072964434976,4,hidden weight
+1000,1,fixed_anchor,n1000_seed1_fixed_anchor.npz,10016,2016,3.3507388820125317,4,hidden weight
+1000,1,fixed_pool,n1000_seed1_fixed_pool.npz,10016,2016,1.0064754682183976,4,hidden weight
+1000,1,fixed_pool_center,n1000_seed1_fixed_pool_center.npz,10016,2016,1.0773756143268771,4,hidden weight
+1000,1,fixed_right,n1000_seed1_fixed_right.npz,10000,6000,1.0137567632328934,4,hidden weight
+1000,1,fixed_right_center,n1000_seed1_fixed_right_center.npz,10000,6000,1.0280787697324814,4,hidden weight
+1000,1,linear,n1000_seed1_linear.npz,4028,10,,,linear feature model (not comparable)
+1000,1,projected_bt,n1000_seed1_projected_bt.npz,10016,,2.2984671549161257,4,hidden weight
+1000,1,projected_gd,n1000_seed1_projected_gd.npz,10016,,3.0444379039067067,4,hidden weight
+1000,2,dlr_default,n1000_seed2_dlr_default.npz,10016,2064,2.443951123717773,4,hidden weight
+1000,2,dlr_none,n1000_seed2_dlr_none.npz,10016,2064,3.1569757767619553,4,hidden weight
+1000,2,fixed_anchor,n1000_seed2_fixed_anchor.npz,10016,2016,2.8393650066514837,4,hidden weight
+1000,2,fixed_pool,n1000_seed2_fixed_pool.npz,10016,2016,1.0285413214031958,4,hidden weight
+1000,2,fixed_pool_center,n1000_seed2_fixed_pool_center.npz,10016,2016,1.0555709486932252,4,hidden weight
+1000,2,fixed_right,n1000_seed2_fixed_right.npz,10000,6000,1.0007417744846108,4,hidden weight
+1000,2,fixed_right_center,n1000_seed2_fixed_right_center.npz,10000,6000,1.0007195302141756,4,hidden weight
+1000,2,linear,n1000_seed2_linear.npz,4028,10,,,linear feature model (not comparable)
+1000,2,projected_bt,n1000_seed2_projected_bt.npz,10016,,2.0113883483181363,4,hidden weight
+1000,2,projected_gd,n1000_seed2_projected_gd.npz,10016,,2.4511689127823435,4,hidden weight
+100,0,dlr_default,n100_seed0_dlr_default.npz,1016,264,2.9287109239080773,4,hidden weight
+100,0,dlr_none,n100_seed0_dlr_none.npz,1016,264,2.8946380731481622,4,hidden weight
+100,0,fixed_anchor,n100_seed0_fixed_anchor.npz,1016,216,2.1718200133951586,4,hidden weight
+100,0,fixed_pool,n100_seed0_fixed_pool.npz,1016,216,1.076434283939436,4,hidden weight
+100,0,fixed_pool_center,n100_seed0_fixed_pool_center.npz,1016,216,1.0702392744266565,4,hidden weight
+100,0,fixed_right,n100_seed0_fixed_right.npz,1000,600,1.0045962528647285,4,hidden weight
+100,0,fixed_right_center,n100_seed0_fixed_right_center.npz,1000,600,1.0048676695814684,4,hidden weight
+100,0,linear,n100_seed0_linear.npz,428,10,,,linear feature model (not comparable)
+100,0,projected_bt,n100_seed0_projected_bt.npz,1016,,2.2007802683776485,4,hidden weight
+100,0,projected_gd,n100_seed0_projected_gd.npz,1016,,2.2007802683776485,4,hidden weight
+100,1,dlr_default,n100_seed1_dlr_default.npz,1016,264,2.9114386593918917,4,hidden weight
+100,1,dlr_none,n100_seed1_dlr_none.npz,1016,264,2.4895893385456844,4,hidden weight
+100,1,fixed_anchor,n100_seed1_fixed_anchor.npz,1016,216,1.9593603408885516,4,hidden weight
+100,1,fixed_pool,n100_seed1_fixed_pool.npz,1016,216,1.1128837856177072,4,hidden weight
+100,1,fixed_pool_center,n100_seed1_fixed_pool_center.npz,1016,216,1.121834789313365,4,hidden weight
+100,1,fixed_right,n100_seed1_fixed_right.npz,1000,600,1.0051032392262382,4,hidden weight
+100,1,fixed_right_center,n100_seed1_fixed_right_center.npz,1000,600,1.005584714382697,4,hidden weight
+100,1,linear,n100_seed1_linear.npz,428,10,,,linear feature model (not comparable)
+100,1,projected_bt,n100_seed1_projected_bt.npz,1016,,1.9639837149765123,4,hidden weight
+100,1,projected_gd,n100_seed1_projected_gd.npz,1016,,1.9639837149765123,4,hidden weight
+100,2,dlr_default,n100_seed2_dlr_default.npz,1016,264,2.916275548961685,4,hidden weight
+100,2,dlr_none,n100_seed2_dlr_none.npz,1016,264,2.4473824388887673,4,hidden weight
+100,2,fixed_anchor,n100_seed2_fixed_anchor.npz,1016,216,2.1607447468597343,4,hidden weight
+100,2,fixed_pool,n100_seed2_fixed_pool.npz,1016,216,1.1294924497225625,4,hidden weight
+100,2,fixed_pool_center,n100_seed2_fixed_pool_center.npz,1016,216,1.1072007232349896,4,hidden weight
+100,2,fixed_right,n100_seed2_fixed_right.npz,1000,600,1.0066205486292576,4,hidden weight
+100,2,fixed_right_center,n100_seed2_fixed_right_center.npz,1000,600,1.006717004583108,4,hidden weight
+100,2,linear,n100_seed2_linear.npz,428,10,,,linear feature model (not comparable)
+100,2,projected_bt,n100_seed2_projected_bt.npz,1016,,2.1412801180297873,4,hidden weight
+100,2,projected_gd,n100_seed2_projected_gd.npz,1016,,2.1412801180297873,4,hidden weight

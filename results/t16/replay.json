@@ -1,0 +1,53 @@
+{
+  "rows": [
+    {
+      "n": 100,
+      "branch": "base",
+      "paths": 2,
+      "horizon": 3,
+      "return_error": 0.0,
+      "reward_error": 0.0
+    },
+    {
+      "n": 100,
+      "branch": "A_proxy",
+      "paths": 2,
+      "horizon": 3,
+      "return_error": 3.552713678800501e-15,
+      "reward_error": 0.0
+    },
+    {
+      "n": 100,
+      "branch": "D_proxy",
+      "paths": 2,
+      "horizon": 3,
+      "return_error": 3.552713678800501e-15,
+      "reward_error": 0.0
+    },
+    {
+      "n": 1000,
+      "branch": "base",
+      "paths": 2,
+      "horizon": 3,
+      "return_error": 3.552713678800501e-15,
+      "reward_error": 0.0
+    },
+    {
+      "n": 1000,
+      "branch": "A_proxy",
+      "paths": 2,
+      "horizon": 3,
+      "return_error": 7.105427357601002e-15,
+      "reward_error": 0.0
+    },
+    {
+      "n": 1000,
+      "branch": "D_proxy",
+      "paths": 2,
+      "horizon": 3,
+      "return_error": 7.105427357601002e-15,
+      "reward_error": 0.0
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,64 @@
+{
+  "checks": {
+    "projected_gd_steps": 12,
+    "max_dense_parity_error": 1.1171221299024707e-14,
+    "jacobian_checks": 2,
+    "max_jacobian_error": 2.0816681711721685e-17
+  },
+  "protocol": {
+    "pilot": 20,
+    "steps": 40,
+    "B": 12,
+    "L": 4,
+    "rank": 4,
+    "lr": 0.01,
+    "inner": 10,
+    "gamma": 0.95,
+    "modes": [
+      "dlr_default",
+      "dlr_none",
+      "fixed_anchor",
+      "fixed_pool",
+      "fixed_right",
+      "projected_gd",
+      "linear",
+      "projected_bt",
+      "fixed_pool_center",
+      "fixed_right_center"
+    ],
+    "environment_seed": 42,
+    "action_counts": [
+      8,
+      12
+    ],
+    "check_states": 16,
+    "fresh_states": 24,
+    "check_draws": 16,
+    "policy_paths": 3,
+    "policy_horizon": 16,
+    "ridge": 0.01,
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/opt/pyvenv/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-fdde5778.so",
+        "version": "0.3.30",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/opt/pyvenv/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+        "version": "0.3.30",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  }
+}

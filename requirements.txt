@@ -1,6 +1,5 @@
-```text
-numpy>=1.24.0
-scipy>=1.10.0
-matplotlib>=3.7.0
-torch>=2.0.0
-```
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+threadpoolctl>=3.1
+pandas>=2.0

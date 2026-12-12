@@ -1,0 +1,192 @@
+{
+  "paired_updates": [
+    {
+      "n": 100,
+      "seed": 0,
+      "max_differences": {
+        "U": 0.0,
+        "S": 0.0,
+        "V": 0.0,
+        "w_out": 0.0,
+        "b": 0.0,
+        "Y": 0.0,
+        "X_batch": 0.0
+      },
+      "rng_equal": true,
+      "logging_fields": [
+        "current_L",
+        "augmented_L",
+        "retracted_L",
+        "post_update_sample_max",
+        "tail_fraction",
+        "relative_spread",
+        "tail_fro",
+        "tail_op",
+        "augmented_kappa",
+        "retracted_kappa"
+      ]
+    },
+    {
+      "n": 100,
+      "seed": 1,
+      "max_differences": {
+        "U": 0.0,
+        "S": 0.0,
+        "V": 0.0,
+        "w_out": 0.0,
+        "b": 0.0,
+        "Y": 0.0,
+        "X_batch": 0.0
+      },
+      "rng_equal": true,
+      "logging_fields": [
+        "current_L",
+        "augmented_L",
+        "retracted_L",
+        "post_update_sample_max",
+        "tail_fraction",
+        "relative_spread",
+        "tail_fro",
+        "tail_op",
+        "augmented_kappa",
+        "retracted_kappa"
+      ]
+    },
+    {
+      "n": 100,
+      "seed": 2,
+      "max_differences": {
+        "U": 0.0,
+        "S": 0.0,
+        "V": 0.0,
+        "w_out": 0.0,
+        "b": 0.0,
+        "Y": 0.0,
+        "X_batch": 0.0
+      },
+      "rng_equal": true,
+      "logging_fields": [
+        "current_L",
+        "augmented_L",
+        "retracted_L",
+        "post_update_sample_max",
+        "tail_fraction",
+        "relative_spread",
+        "tail_fro",
+        "tail_op",
+        "augmented_kappa",
+        "retracted_kappa"
+      ]
+    },
+    {
+      "n": 1000,
+      "seed": 0,
+      "max_differences": {
+        "U": 0.0,
+        "S": 0.0,
+        "V": 0.0,
+        "w_out": 0.0,
+        "b": 0.0,
+        "Y": 0.0,
+        "X_batch": 0.0
+      },
+      "rng_equal": true,
+      "logging_fields": [
+        "current_L",
+        "augmented_L",
+        "retracted_L",
+        "post_update_sample_max",
+        "tail_fraction",
+        "relative_spread",
+        "tail_fro",
+        "tail_op",
+        "augmented_kappa",
+        "retracted_kappa"
+      ]
+    },
+    {
+      "n": 1000,
+      "seed": 1,
+      "max_differences": {
+        "U": 0.0,
+        "S": 0.0,
+        "V": 0.0,
+        "w_out": 0.0,
+        "b": 0.0,
+        "Y": 0.0,
+        "X_batch": 0.0
+      },
+      "rng_equal": true,
+      "logging_fields": [
+        "current_L",
+        "augmented_L",
+        "retracted_L",
+        "post_update_sample_max",
+        "tail_fraction",
+        "relative_spread",
+        "tail_fro",
+        "tail_op",
+        "augmented_kappa",
+        "retracted_kappa"
+      ]
+    },
+    {
+      "n": 1000,
+      "seed": 2,
+      "max_differences": {
+        "U": 0.0,
+        "S": 0.0,
+        "V": 0.0,
+        "w_out": 0.0,
+        "b": 0.0,
+        "Y": 0.0,
+        "X_batch": 0.0
+      },
+      "rng_equal": true,
+      "logging_fields": [
+        "current_L",
+        "augmented_L",
+        "retracted_L",
+        "post_update_sample_max",
+        "tail_fraction",
+        "relative_spread",
+        "tail_fro",
+        "tail_op",
+        "augmented_kappa",
+        "retracted_kappa"
+      ]
+    }
+  ],
+  "run_one_existing_fields_identical": [
+    "errors",
+    "residuals",
+    "kappas",
+    "sigma_min",
+    "spectral_penalty",
+    "relative_spread",
+    "numerical_rank",
+    "fit_mse",
+    "fit_rmse",
+    "fit_max_abs",
+    "fit_penalty",
+    "fit_objective",
+    "fit_reference_mse",
+    "fit_reference_penalty",
+    "fit_reference_objective",
+    "fit_reference_excess",
+    "fit_comparison_mse_bound"
+  ],
+  "run_one_new_fields": [
+    "cp02_augmented_L",
+    "cp02_augmented_kappa",
+    "cp02_current_L",
+    "cp02_post_update_sample_max",
+    "cp02_relative_spread",
+    "cp02_retracted_L",
+    "cp02_retracted_kappa",
+    "cp02_tail_fraction",
+    "cp02_tail_fro",
+    "cp02_tail_op"
+  ],
+  "passed": true
+}
