@@ -334,7 +334,7 @@ def plot_exp3(res: dict, r: int):
 
     # Left: wall-clock time (log-log)
     ax = axes[0]
-    ax.loglog(n_list, dlr_time, 'o-', color='#2E86AB', linewidth=2, markersize=8, label='DLR-AVI')
+    ax.loglog(n_list, dlr_time, 'o-', color='#2E86AB', linewidth=2, markersize=8, label='DLR-NE')
     ax.loglog(n_list, fc_time, 's-', color='#A23B72', linewidth=2, markersize=8, label='FC-NN')
     # Reference slopes
     n_ref = np.array([n_list[0], n_list[-1]])
@@ -348,7 +348,7 @@ def plot_exp3(res: dict, r: int):
 
     # Middle: FLOPs (log-log)
     ax = axes[1]
-    ax.loglog(n_list, dlr_flops, 'o-', color='#2E86AB', linewidth=2, markersize=8, label='DLR-AVI')
+    ax.loglog(n_list, dlr_flops, 'o-', color='#2E86AB', linewidth=2, markersize=8, label='DLR-NE')
     ax.loglog(n_list, fc_flops, 's-', color='#A23B72', linewidth=2, markersize=8, label='FC-NN')
     ax.loglog(n_ref, dlr_flops[0] * (n_ref / n_list[0])**1, 'k--', alpha=0.5, label=r'Slope 1')
     ax.loglog(n_ref, fc_flops[0] * (n_ref / n_list[0])**2, 'k:', alpha=0.5, label=r'Slope 2')
