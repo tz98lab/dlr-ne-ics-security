@@ -148,7 +148,7 @@ No large checkpoints or retraining are required. See [`paper_figures/README.md`]
 
 The archive contains JSON/CSV records and small NPZ files that can be inspected directly. Large checkpoints are listed with byte size and SHA-256 in [`docs/large_checkpoints_manifest.json`](docs/large_checkpoints_manifest.json).
 
-**Download the large-checkpoint add-on pack** from the [checkpoints-v2 release](https://github.com/tz98lab/dlr-ne-ics-security/releases/tag/checkpoints-v2) (`dlr-ne-checkpoints-v2.zip`, ~89 MB, 14 files), extract it at the repository root, and verify integrity against the manifest:
+**Download the large-checkpoint add-on pack** from the [checkpoints-v2 release](https://github.com/tz98lab/dlr-ne-ics-security/releases/tag/checkpoints-v2) (`dlr-ne-checkpoints-v2.zip`, ~89 MB, 14 files), extract it at the repository root, verify integrity against the manifest, and then run the read-only audits:
 
 ```sh
 curl -LO https://github.com/tz98lab/dlr-ne-ics-security/releases/download/checkpoints-v2/dlr-ne-checkpoints-v2.zip
@@ -159,15 +159,16 @@ m = json.load(open('docs/large_checkpoints_manifest.json'))
 bad = [f['path'] for f in m
        if not os.path.exists(f['path'])
        or hashlib.sha256(open(f['path'],'rb').read()).hexdigest() != f['sha256']]
-print('all 14 checkpoints verified' if not bad else f'mismatch/missing: {bad}')
+if bad: raise SystemExit(f"mismatch/missing: {bad}")
+print('all 14 checkpoints verified')
 PY
-python scripts/audit_evidence.py --out runs/evidence_audit.json
-python scripts/audit_model_ranks.py --out runs/rank_audit
+python scripts/audit_evidence.py --out runs/evidence_audit.json \
+  && python scripts/audit_model_ranks.py --out runs/rank_audit
 ```
 
-`audit_evidence.py` requires the three large dense `results/t15` checkpoints; the model-rank audit uses the t21 rank-0 checkpoints. If you already have a local handoff copy, `python scripts/hydrate_checkpoints.py --source /path/to/archived/project/code` restores the same files.
+The verification step exits with a non-zero status and stops on any missing or mismatched file, so the chained audits run only after all 14 checkpoints are confirmed. `audit_evidence.py` replays the archived finite and continuous checkpoints; it requires the three large dense rank-0 checkpoints under `results/t21_continuous_n1000_s21100–21102` (the t21 finite and small continuous files are included in the repository). `audit_model_ranks.py` audits the 60 archived models under `results/t18`. The three dense `results/t15` npz files support `scripts/replay_minimax.py` final-model comparisons; the t18 pilot and t19 budget files are archived evidence used by the storage inventory. If you already have a local handoff copy, `python scripts/hydrate_checkpoints.py --source /path/to/archived/project/code` restores the same files.
 
-> **Numerical reproducibility note.** Fresh training runs are bitwise reproducible on an identical platform (same OS, CPU microarchitecture, and BLAS/LAPACK build). Across platforms the shared pipeline (sampling streams, environment dynamics, LP-based targets) stays bitwise stable, but the DLR update path (basis-augmentation QR, core SVD retraction, Adam on the core under Bellman target feedback) amplifies 1e-16-level LAPACK differences over 60 outer iterations. Individual training trajectories can therefore differ by ~0.01–0.05 in sampled RMSE across machines. The reproducible quantities are the multi-seed mean ± std bands, the LP-based labels and reference values, and figure replots from archived records (all bitwise stable). Seed-level ordering between DLR variants at this scale should not be read as a stable advantage.
+> **Reproducibility note.** The evidence is offered at three levels with different guarantees. (i) *Integrity:* archived files are verified by SHA-256 against the manifest. (ii) *Recomputation from archives:* figure replots from archived records match the submission figures pixel-for-pixel at 216 dpi, and evaluation metrics and LP-based labels can be recomputed within floating-point tolerance. (iii) *Fresh training:* retraining reproduces the reference values and the dense branch, but individual DLR training trajectories may vary with the numerical environment (OS, CPU microarchitecture, BLAS/LAPACK build), because the manifold update involves QR/SVD factorizations under Bellman target feedback. Reported quantities are multi-seed means ± std; seed-level ordering between the two DLR variants in Fig. 2(a) should not be read as a stable advantage. Historical timing and some restricted-response experiments lack original raw records or drivers; the corresponding figures are archived replots.
 
 See [`docs/README.md`](docs/README.md) for the distinction between current usage guidance, historical QA records, and original archive manifests. In particular, `docs/FILE_MANIFEST.json` preserves the original package inventory and is not an automatically generated map of the current tree.
 
