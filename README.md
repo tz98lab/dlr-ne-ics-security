@@ -146,15 +146,28 @@ No large checkpoints or retraining are required. See [`paper_figures/README.md`]
 
 ## Archived evidence and large checkpoints
 
-The archive contains JSON/CSV records and small NPZ files that can be inspected directly. Large checkpoints are listed with byte size and SHA-256 in [`docs/large_checkpoints_manifest.json`](docs/large_checkpoints_manifest.json). Restore them from an existing local handoff:
+The archive contains JSON/CSV records and small NPZ files that can be inspected directly. Large checkpoints are listed with byte size and SHA-256 in [`docs/large_checkpoints_manifest.json`](docs/large_checkpoints_manifest.json).
+
+**Download the large-checkpoint add-on pack** from the [checkpoints-v2 release](https://github.com/tz98lab/dlr-ne-ics-security/releases/tag/checkpoints-v2) (`dlr-ne-checkpoints-v2.zip`, ~89 MB, 14 files), extract it at the repository root, and verify integrity against the manifest:
 
 ```sh
-python scripts/hydrate_checkpoints.py --source /path/to/archived/project/code
+curl -LO https://github.com/tz98lab/dlr-ne-ics-security/releases/download/checkpoints-v2/dlr-ne-checkpoints-v2.zip
+unzip -o dlr-ne-checkpoints-v2.zip
+python - <<'PY'
+import json, hashlib, os
+m = json.load(open('docs/large_checkpoints_manifest.json'))
+bad = [f['path'] for f in m
+       if not os.path.exists(f['path'])
+       or hashlib.sha256(open(f['path'],'rb').read()).hexdigest() != f['sha256']]
+print('all 14 checkpoints verified' if not bad else f'mismatch/missing: {bad}')
+PY
 python scripts/audit_evidence.py --out runs/evidence_audit.json
 python scripts/audit_model_ranks.py --out runs/rank_audit
 ```
 
-Alternatively, extract the numbered checkpoint add-on ZIPs into the repository root; they contain the original model files. `audit_evidence.py` requires the three large dense continuous-study checkpoints; the model-rank audit uses the included small checkpoints. Use the SHA-256 manifest to verify integrity.
+`audit_evidence.py` requires the three large dense `results/t15` checkpoints; the model-rank audit uses the t21 rank-0 checkpoints. If you already have a local handoff copy, `python scripts/hydrate_checkpoints.py --source /path/to/archived/project/code` restores the same files.
+
+> **Numerical reproducibility note.** Fresh training runs are bitwise reproducible on an identical platform (same OS, CPU microarchitecture, and BLAS/LAPACK build). Across platforms the shared pipeline (sampling streams, environment dynamics, LP-based targets) stays bitwise stable, but the DLR update path (basis-augmentation QR, core SVD retraction, Adam on the core under Bellman target feedback) amplifies 1e-16-level LAPACK differences over 60 outer iterations. Individual training trajectories can therefore differ by ~0.01–0.05 in sampled RMSE across machines. The reproducible quantities are the multi-seed mean ± std bands, the LP-based labels and reference values, and figure replots from archived records (all bitwise stable). Seed-level ordering between DLR variants at this scale should not be read as a stable advantage.
 
 See [`docs/README.md`](docs/README.md) for the distinction between current usage guidance, historical QA records, and original archive manifests. In particular, `docs/FILE_MANIFEST.json` preserves the original package inventory and is not an automatically generated map of the current tree.
 
